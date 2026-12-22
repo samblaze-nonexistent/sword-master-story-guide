@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>My Account | LunaArchive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/glossary.css">
+    <link rel="stylesheet" href="css/boss-planner.css">
+    <link rel="stylesheet" href="css/account.css">
+
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html" class="active">Account</a>
+    </nav>
+
+</header>
+
+
+<main class="planner-page account-page">
+
+    <section class="glossary-title">
+
+        <p class="small-title">PLAYER PROFILE</p>
+
+        <h1>My Account</h1>
+
+        <p>Save your Growth bonuses and stats: the Boss Planner uses them for estimates close to your real damage.</p>
+
+    </section>
+
+
+    <!-- ================= LOGGED OUT ================= -->
+
+    <section class="planner-panel account-auth" id="account-auth" hidden>
+
+        <div class="glossary-tabs" role="tablist">
+            <button type="button" class="filter-btn active" data-auth="login">Log in</button>
+            <button type="button" class="filter-btn" data-auth="register">Create an account</button>
+        </div>
+
+        <form id="account-form" class="account-form" autocomplete="on">
+            <label class="planner-field">
+                <span>Username</span>
+                <input type="text" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
+            </label>
+            <label class="planner-field">
+                <span>Password</span>
+                <input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="200">
+            </label>
+            <button type="submit" class="filter-btn account-submit">Log in</button>
+            <p class="account-hint" id="account-hint">No email needed. Choose a password you don't use elsewhere: it can't be recovered.</p>
+            <p class="account-error" id="account-error" role="alert"></p>
+        </form>
+
+    </section>
+
+
+    <!-- ================= LOGGED IN ================= -->
+
+    <section id="account-profile" hidden>
+
+        <div class="planner-panel account-head">
+            <p>Logged in as <b id="account-name"></b></p>
+            <span class="account-status" id="account-status"></span>
+            <button type="button" class="filter-btn" id="account-logout">Log out</button>
+        </div>
+
+        <div class="planner-panel">
+            <h2>Growth bonuses</h2>
+            <p class="glossary-intro">
+                The totals of your Growth screen (Potential, Birthstones, Cube, Divine Power…). They apply to Cain and
+                every hero, on top of their base stats. Leave a field empty if you don't have that bonus.
+            </p>
+            <div class="planner-stats-grid account-grid" id="account-growth"></div>
+        </div>
+
+        <div class="planner-panel">
+            <h2>Destiny collection</h2>
+            <p class="glossary-intro">
+                The "Collection Effect" totals of the Destiny screen (Menu, Destiny). They apply to every hero.
+            </p>
+            <div class="planner-stats-grid account-grid" id="account-destiny"></div>
+        </div>
+
+        <div class="planner-panel">
+            <h2>Weapons</h2>
+            <p class="glossary-intro">
+                Every weapon you own gives flat ATK to Cain and every hero: each transcendence level gives
+                +16 (5-star), +8 (4-star), +4 (3-star), +3 (2-star) or +1.5 (1-star), and each enhancement level +1.
+                Add up the transcendence levels of your weapons of each rarity (47 weapons at T10 and 2 at T9 = 488)
+                and the enhancement levels of all your weapons. Armor gives no ATK this way.
+            </p>
+            <div class="planner-stats-grid account-grid" id="account-weapons"></div>
+        </div>
+
+        <div class="planner-panel">
+            <h2>Cain's stat screen</h2>
+            <p class="glossary-intro">
+                Optional: copy Cain's values from his stat screen (Character → Cain → Details) for the most exact estimate.
+                When a value is filled, it replaces base stats + Growth for Cain.
+            </p>
+            <div class="planner-stats-grid account-grid" id="account-cain"></div>
+        </div>
+
+        <div class="planner-panel">
+            <h2>Heroes</h2>
+            <p class="glossary-intro">
+                Tick the heroes you own and fill in what differs from the maximum: level, transcendence, rebirth,
+                Enhance ATK level (the Enhance tab), affection,
+                the skins you own (only skins that give ATK are listed) and their weapon. The page computes
+                each hero's and Cain's ATK: base (level, rebirth, Enhance, weapons) x 1.3 per transcendence x Destiny (+0.05% per affection level) x Growth x skins x account factor x own passives.
+                Type the real ATK of one or two heroes to calibrate the account factor (the % bonuses not entered yet).
+            </p>
+            <p class="account-hint" id="account-factor"></p>
+            <div class="planner-roster" id="account-heroes"></div>
+        </div>
+
+        <p class="glossary-note">Changes are saved automatically. <a href="boss-planner.html">Open the Boss Planner →</a></p>
+
+    </section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/heroScaling.js"></script>
+<script src="js/weaponsData.js"></script>
+<script src="js/equipmentScaling.js"></script>
+<script src="js/bossEngine.js"></script>
+<script src="js/account.js"></script>
+<script src="js/accountPage.js"></script>
+
+</body>
+
+</html>

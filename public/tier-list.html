@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tier List | LunaArchive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tier-list.css">
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html" class="active">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<main>
+
+<!-- ================= TIER LIST ================= -->
+
+<section id="tier" class="tier-page">
+
+    <!-- Same toolbar as the Heroes page -->
+    <div class="hero-toolbar">
+
+        <div class="hero-toolbar-top">
+
+            <input
+                type="search"
+                id="tier-search"
+                class="toolbar-search"
+                placeholder="Search a hero..."
+                autocomplete="off"
+                aria-label="Search a hero">
+
+            <span id="tier-count" class="hero-count"></span>
+
+        </div>
+
+        <div id="tier-filters" class="hero-filters"></div>
+
+        <p class="tier-note">
+            Rankings are based on overall usefulness across the game's different content.
+            Click a hero to open their page.
+        </p>
+
+    </div>
+
+    <div id="tier-list" class="tier-board"></div>
+
+</section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/heroIcons.js"></script>
+<script src="js/tier-list.js"></script>
+<script src="js/elementColors.js"></script>
+
+</body>
+
+</html>

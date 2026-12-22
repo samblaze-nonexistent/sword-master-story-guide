@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Admin | LunaArchive</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="app" hidden>
+    <header class="admin-header">
+        <a class="logo" href="#/dashboard"><span>LunaArchive</span> admin</a>
+        <div class="admin-user">
+            <span>Logged in as <strong id="admin-username"></strong></span>
+            <a href="/" target="_blank" rel="noopener">View site ↗</a>
+            <button id="logout-btn" class="secondary small">Log out</button>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <nav id="admin-nav" class="admin-nav">
+            <a href="#/dashboard" data-section="dashboard">Dashboard</a>
+            <a href="#/coupons" data-section="coupons">Gift codes</a>
+            <a href="#/weapons" data-section="weapons">Equipments</a>
+            <a href="#/packs" data-section="packs">Packs</a>
+            <a href="#/heroes" data-section="heroes">Heroes</a>
+            <a href="#/settings" data-section="settings">Settings</a>
+        </nav>
+
+        <main id="view" class="admin-main"></main>
+    </div>
+</div>
+
+<script src="/admin/admin.js"></script>
+<script src="/admin/form.js"></script>
+<script src="/admin/schemas.js"></script>
+<script src="/admin/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+/* =========================================
+MY ACCOUNT PAGE (uses the Boss Planner / Glossary panels)
+========================================= */
+
+.account-auth{
+max-width:460px;
+margin:16px auto 0;
+}
+
+.account-form{
+display:grid;
+gap:12px;
+margin-top:12px;
+}
+
+.account-form .planner-field input{
+width:100%;
+}
+
+.account-submit{
+justify-content:center;
+padding:10px;
+background:#8B5CF6;
+border-color:#8B5CF6;
+color:white;
+cursor:pointer;
+}
+
+.account-hint{
+margin:0;
+color:#8f8fb0;
+font-size:12px;
+line-height:1.5;
+}
+
+.account-error{
+margin:0;
+min-height:1em;
+color:#f19a9a;
+font-size:13px;
+}
+
+.account-head{
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+gap:10px;
+}
+
+.account-head p{
+margin:0;
+margin-right:auto;
+color:#d6d6ea;
+}
+
+.account-head .filter-btn{
+cursor:pointer;
+}
+
+.account-status{
+color:#8f8fb0;
+font-size:13px;
+}
+
+.account-page .planner-panel h2{
+margin:0 0 8px;
+font-size:18px;
+}
+
+.account-grid{
+display:block;
+}
+
+.account-grid fieldset{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:10px;
+margin:0;
+padding:0;
+border:0;
+}
+
+.account-grid .planner-field input{
+width:100%;
+}
+
+.account-page .glossary-note a{
+color:#c4a3ff;
+}
+
+.acc-table-wrap{
+overflow-x:auto;
+margin-top:10px;
+}
+
+.acc-table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+color:#d6d6ea;
+}
+
+.acc-table th{
+padding:6px;
+color:#8f8fb0;
+font-weight:600;
+text-align:left;
+white-space:nowrap;
+}
+
+.acc-table td{
+padding:3px 6px;
+border-top:1px solid rgba(255,255,255,.05);
+white-space:nowrap;
+}
+
+.acc-table label{
+display:flex;
+align-items:center;
+gap:6px;
+cursor:pointer;
+}
+
+.acc-table small{
+color:#8f8fb0;
+}
+
+.acc-num{
+width:70px;
+}
+
+.acc-weapon{
+width:170px;
+}
+
+.acc-num,.acc-weapon,.acc-table .planner-atk{
+padding:3px 6px;
+border:1px solid rgba(139,92,246,.3);
+border-radius:4px;
+background:#151625;
+color:white;
+font:inherit;
+font-size:12px;
+}
+
+.acc-calc{
+color:#f5c542;
+font-variant-numeric:tabular-nums;
+text-align:right;
+}
+
+.acc-skin{
+display:flex;
+align-items:center;
+gap:4px;
+white-space:nowrap;
+font-size:12px;
+cursor:pointer;
+}

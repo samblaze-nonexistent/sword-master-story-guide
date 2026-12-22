@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Calculator | LunaArchive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/calc.css">
+
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html" class="active">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<main class="calc-page">
+
+    <section class="calc-title">
+
+        <p class="small-title">GAME FORMULAS</p>
+
+        <h1>Calculator</h1>
+
+        <p>How the game turns attributes, levels, rarity and elements into combat stats.</p>
+
+    </section>
+
+
+    <!-- ================= HERO PICKER ================= -->
+
+    <section class="calc-panel calc-hero">
+
+        <label class="calc-field">
+            <span>Hero</span>
+            <select id="calc-hero"></select>
+        </label>
+
+        <div id="calc-hero-stats" class="calc-cards"></div>
+
+    </section>
+
+
+    <!-- ================= CRITICAL ================= -->
+
+    <section class="calc-panel">
+
+        <h2>Critical hits</h2>
+
+        <p class="calc-formula">
+            Crit rate = <b>10%</b> + <b>0.05%</b> × WILL + <b>0.1%</b> × LUCK ·
+            Crit resist = <b>0.05%</b> × WILL ·
+            Crit DMG = <b>0.5%</b> × STR, up to <b>50%</b>
+        </p>
+
+        <div class="calc-chart" id="chart-crit"></div>
+
+    </section>
+
+
+    <!-- ================= ACCURACY / EVASION / PENETRATION ================= -->
+
+    <section class="calc-panel">
+
+        <h2>Accuracy, evasion and penetration</h2>
+
+        <p class="calc-formula">
+            Accuracy = <b>80%</b> + <b>0.5%</b> × DEX, up to <b>130%</b> ·
+            Evasion = <b>0.4%</b> × DEX, up to <b>24%</b> ·
+            Penetration = <b>0.4%</b> × WIS, up to <b>20%</b>
+        </p>
+
+        <div class="calc-chart" id="chart-hit"></div>
+
+        <p class="calc-note">Penetration ignores part of the enemy's defense when dealing damage.</p>
+
+    </section>
+
+
+    <!-- ================= ATK / DEF / HP BY LEVEL ================= -->
+
+    <section class="calc-panel">
+
+        <h2>ATK, DEF and HP by level</h2>
+
+        <p class="calc-formula" id="calc-level-formula"></p>
+
+        <div class="calc-chart-grid">
+            <div class="calc-chart" id="chart-atk"></div>
+            <div class="calc-chart" id="chart-def"></div>
+            <div class="calc-chart" id="chart-hp"></div>
+        </div>
+
+        <p class="calc-note">
+            Only the part that comes from the hero's attributes. Rarity, rebirth,
+            transcendence, equipment and account bonuses add more on top.
+        </p>
+
+    </section>
+
+
+    <!-- ================= RARITY BONUS ================= -->
+
+    <section class="calc-panel">
+
+        <h2>Rarity bonus per level</h2>
+
+        <div class="calc-toggle" id="rank-stat"></div>
+
+        <p class="calc-formula" id="rank-flat"></p>
+
+        <div class="calc-chart" id="chart-rank"></div>
+
+        <p class="calc-note" id="rank-note"></p>
+
+    </section>
+
+
+    <!-- ================= ELEMENTS ================= -->
+
+    <section class="calc-panel">
+
+        <h2>Elements</h2>
+
+        <p class="calc-formula">
+            Each element deals <b>+25%</b> damage to the element it is strong against:
+            Fire → Leaf → Water → Light → Dark → Fire.
+        </p>
+
+        <div class="calc-elements" id="calc-elements"></div>
+
+    </section>
+
+
+    <!-- ================= EQUIPMENT ================= -->
+
+    <section class="calc-panel">
+
+        <h2>Equipment enhancement</h2>
+
+        <div class="calc-toggle" id="equip-stat"></div>
+
+        <p class="calc-formula">
+            Main stat = base value + the gain of every enhancement level (it depends on the
+            item's rarity and the level band) + transcendence × the rarity's transcendence gain.
+        </p>
+
+        <div class="calc-chart" id="chart-equip"></div>
+
+        <p class="calc-note">Stat gained from enhancement only, without the item's base value.</p>
+
+    </section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/heroScaling.js"></script>
+<script src="js/equipmentScaling.js"></script>
+<script src="js/calc.js"></script>
+
+</body>
+
+</html>

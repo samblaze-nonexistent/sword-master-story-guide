@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Equipments | LunaArchive</title><link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/weapons.css">
+<link rel="stylesheet" href="css/level-slider.css">
+</head>
+  <body>
+    <div class="stars">
+      
+    </div>
+    <!-- ================= HEADER ================= -->
+    <header><div class="logo">
+
+    <span>LunaArchive</span>
+
+</div>
+
+
+<nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html" class="active">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header><!-- ================= WEAPON ARCHIVE ================= --><main><section class="weapons-page">
+
+    <div class="hero-toolbar">
+
+        <div class="hero-toolbar-top">
+
+            <input
+                type="search"
+                id="weapon-search"
+                class="toolbar-search"
+                placeholder="Search equipment..."
+                autocomplete="off"
+                aria-label="Search equipment">
+
+            <span id="weapon-count" class="hero-count"></span>
+
+        </div>
+
+        <div id="slot-filters" class="slot-filters" role="group" aria-label="Filter by equipment type"></div>
+
+    </div>
+
+    <div id="weapon-list" class="weapon-grid"></div>
+
+</section></main>
+    <!-- ================= WEAPON GUIDE MODAL ================= -->
+
+<div id="weaponGuideModal" class="weapon-modal">
+
+    <div class="weapon-modal-content">
+
+        <button
+            class="weapon-modal-close"
+            onclick="closeWeaponGuide()">
+
+            &times;
+
+        </button>
+
+
+        <h2 id="weapon-modal-name">
+            Corrupted Fangs
+        </h2>
+
+
+        <img
+            id="weapon-modal-image"
+            class="weapon-modal-image"
+            alt="">
+
+
+        <div id="weapon-modal-rarity"
+             class="weapon-modal-rarity">
+        </div>
+
+
+        <div class="weapon-modal-section" id="weapon-modal-stats-section">
+
+            <h3>
+                Stats
+            </h3>
+
+            <div id="weapon-modal-stats"></div>
+
+        </div>
+
+
+        <div class="weapon-modal-section">
+
+            <h3>
+                Passive
+            </h3>
+
+            <div id="weapon-modal-passive"></div>
+
+        </div>
+
+
+        <div class="weapon-modal-section">
+
+            <h3>
+                Best User
+            </h3>
+
+            <div id="weapon-modal-users"></div>
+
+        </div>
+
+    </div>
+
+</div>
+    <!-- ================= SCRIPTS ================= -->
+
+<script src="js/elementColors.js"></script>
+<script src="js/weaponsData.js"></script>
+<script src="js/equipmentScaling.js"></script>
+<script src="js/levelSlider.js"></script>
+<script src="js/weapons.js"></script>
+  </body></html>

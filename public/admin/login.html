@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Admin Login | LunaArchive</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="login-page">
+
+<form id="login-form" class="card login-card" novalidate>
+    <h1><span>LunaArchive</span></h1>
+    <p class="subtitle">Admin panel</p>
+
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required autofocus>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+    <button type="submit">Log in</button>
+
+    <p id="login-error" class="error" role="alert"></p>
+
+    <a class="back-link" href="/">← Back to the site</a>
+</form>
+
+<script src="/admin/admin.js"></script>
+<script src="/admin/login.js"></script>
+</body>
+</html>

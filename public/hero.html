@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hero Guide</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hero-scaling.css">
+<link rel="stylesheet" href="css/level-slider.css">
+
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">
+LunaArchive
+</div>
+
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html" class="active">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<!-- ================= HERO PROFILE ================= -->
+
+<section class="hero-page">
+
+    <a class="hero-back" href="heroes.html">&larr; All heroes</a>
+
+    <div class="hero-profile">
+
+        <div class="hero-portrait">
+            <img id="hero-image" src="" alt="">
+        </div>
+
+        <div class="hero-info">
+
+            <div class="hero-name-row">
+                <h1 id="hero-name">Loading...</h1>
+                <span id="hero-tier" class="hero-tier">?</span>
+            </div>
+
+            <p id="hero-rating" class="hero-rating"></p>
+
+            <dl class="hero-stats">
+                <div class="hero-stat">
+                    <dt>Element</dt>
+                    <dd id="hero-element">-</dd>
+                </div>
+                <div class="hero-stat">
+                    <dt>Class</dt>
+                    <dd id="hero-class">-</dd>
+                </div>
+                <div class="hero-stat">
+                    <dt>Role</dt>
+                    <dd id="hero-role">-</dd>
+                </div>
+                <div class="hero-stat">
+                    <dt>Faction</dt>
+                    <dd id="hero-faction">-</dd>
+                </div>
+            </dl>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= TABS ================= -->
+
+    <div class="hero-tabs">
+        <button type="button" id="guide-btn" class="filter-btn hero-tab active">Guide</button>
+        <button type="button" id="skills-btn" class="filter-btn hero-tab">Skills</button>
+        <button type="button" id="scaling-btn" class="filter-btn hero-tab">Scaling</button>
+        <button type="button" id="stats-btn" class="filter-btn hero-tab">Stats</button>
+        <button type="button" id="teams-btn" class="filter-btn hero-tab">Teams</button>
+        <button type="button" id="equipment-btn" class="filter-btn hero-tab">Equipment</button>
+        <button type="button" id="skins-btn" class="filter-btn hero-tab">Skins</button>
+    </div>
+
+
+    <!-- ================= TAB CONTENT ================= -->
+
+    <div id="tab-content">
+
+        <div class="loading-hero">
+
+            Loading Hero Data...
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script src="js/data.js"></script>
+<script src="js/heroIcons.js"></script>
+<script src="js/heroSkins.js"></script>
+<script src="js/elementColors.js"></script>
+<script src="js/heroScaling.js"></script>
+<script src="js/levelSlider.js"></script>
+<script src="js/heroScalingTab.js"></script>
+<script src="js/heroStatsTab.js"></script>
+<script src="js/hero.js"></script>
+
+</body>
+
+</html>

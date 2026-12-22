@@ -1,0 +1,283 @@
+/* =========================================
+GLOSSARY PAGE
+Same flat panels as the Calculator / hero pages.
+========================================= */
+
+.glossary-page{
+max-width:1100px;
+margin:0 auto;
+padding:0 20px 60px;
+}
+
+.glossary-title{
+margin:45px 0 20px;
+text-align:center;
+}
+
+.glossary-title h1{
+margin:5px 0 10px;
+font-size:clamp(32px,5vw,52px);
+}
+
+.glossary-title p:last-child{
+margin:0;
+opacity:.7;
+}
+
+.glossary-bar{
+position:sticky;
+top:0;
+z-index:5;
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:10px 0;
+background:#080914;
+}
+
+.glossary-tabs,
+.glossary-chips{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+}
+
+.glossary-tabs .filter-btn,
+.glossary-chips .filter-btn{
+cursor:pointer;
+}
+
+.glossary-chips small{
+opacity:.7;
+font-weight:400;
+}
+
+.glossary-search{
+width:220px;
+max-width:100%;
+padding:8px 10px;
+border:1px solid rgba(139,92,246,.35);
+border-radius:6px;
+background:#151625;
+color:white;
+font:inherit;
+font-size:14px;
+}
+
+.glossary-filters{
+display:grid;
+gap:6px;
+margin-bottom:6px;
+}
+
+.glossary-filters:empty{
+display:none;
+}
+
+.glossary-group{
+margin-top:22px;
+}
+
+.glossary-group h2{
+margin:0 0 8px;
+font-size:20px;
+}
+
+.glossary-intro{
+margin:0 0 12px;
+color:#d6d6ea;
+font-size:14px;
+line-height:1.6;
+}
+
+.glossary-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:10px;
+}
+
+.glossary-card{
+padding:14px 16px;
+border:1px solid rgba(139,92,246,.2);
+border-radius:10px;
+background:rgba(21,22,37,.6);
+}
+
+.glossary-card[hidden],
+.glossary-group[hidden]{
+display:none;
+}
+
+.glossary-card h3{
+display:flex;
+align-items:center;
+gap:8px;
+margin:0 0 6px;
+color:white;
+font-size:16px;
+}
+
+.glossary-card p,
+.glossary-card li{
+margin:0;
+color:#d6d6ea;
+font-size:14px;
+line-height:1.55;
+}
+
+.glossary-card p + p{
+margin-top:6px;
+}
+
+.glossary-card ul{
+margin:4px 0 0;
+padding-left:18px;
+}
+
+.glossary-card li + li{
+margin-top:3px;
+}
+
+.glossary-game{
+color:#e6e6f5;
+}
+
+.glossary-tag{
+display:inline-block;
+margin-right:6px;
+padding:1px 7px;
+border-radius:4px;
+background:rgba(255,255,255,.07);
+color:#8f8fb0;
+font-size:11px;
+font-weight:600;
+vertical-align:1px;
+}
+
+.boss-dot{
+flex:none;
+width:10px;
+height:10px;
+border-radius:50%;
+}
+
+.boss-tags{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+margin-top:8px;
+}
+
+.boss-tags .glossary-tag{
+margin:0;
+}
+
+/* Bad / good for the player: icon + label, the color only helps. */
+
+.boss-card.is-bad{
+border-left:3px solid #e66767;
+}
+
+.boss-card.is-good{
+border-left:3px solid #0ca30c;
+}
+
+.boss-card.is-rule{
+border-left:3px solid #c98500;
+}
+
+.tag-bad,
+.txt-bad{
+color:#f19a9a;
+}
+
+.tag-good,
+.txt-good{
+color:#6fd66f;
+}
+
+.tag-rule,
+.txt-rule{
+color:#e8b54a;
+}
+
+.glossary-note,
+.glossary-empty{
+margin:18px 0 0;
+color:#8f8fb0;
+font-size:13px;
+}
+
+.glossary-note a{
+color:#c4a3ff;
+}
+
+@media (max-width:600px){
+
+.glossary-page{
+padding:0 16px 40px;
+}
+
+.glossary-bar{
+position:static;
+}
+
+.glossary-search{
+width:100%;
+}
+
+.glossary-grid{
+grid-template-columns:1fr;
+}
+
+}
+
+/* Max values: a gold "MAX" label, easy to spot. */
+
+.glossary-max{
+display:inline-flex;
+align-items:center;
+gap:6px;
+margin:0 0 8px !important;
+padding:3px 8px 3px 3px;
+border:1px solid rgba(245,197,66,.35);
+border-radius:5px;
+background:rgba(245,197,66,.08);
+color:#f5c542 !important;
+font-size:13px !important;
+font-weight:600;
+}
+
+.glossary-max b{
+padding:1px 5px;
+border-radius:3px;
+background:#f5c542;
+color:#080914;
+font-size:10px;
+letter-spacing:.5px;
+}
+
+.glossary-max.is-inline{
+margin:2px 0 0 !important;
+padding:1px 6px 1px 2px;
+font-size:12px !important;
+}
+
+.glossary-card.has-max{
+border-color:rgba(245,197,66,.3);
+}
+
+/* A max that players report but the game data doesn't show. */
+
+.glossary-max.is-unconfirmed{
+flex-wrap:wrap;
+border-style:dashed;
+}
+
+.glossary-max small{
+color:#c9b27a;
+font-size:11px;
+font-weight:400;
+}

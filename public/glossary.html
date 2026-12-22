@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Glossary | LunaArchive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/glossary.css">
+
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html" class="active">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<main class="glossary-page">
+
+    <section class="glossary-title">
+
+        <p class="small-title">GAME DICTIONARY</p>
+
+        <h1>Glossary</h1>
+
+        <p>Every stat, boss passive and game term explained.</p>
+
+    </section>
+
+    <div class="glossary-bar">
+
+        <div class="glossary-tabs" role="tablist">
+            <button type="button" class="filter-btn" role="tab" data-tab="stats">Stats</button>
+            <button type="button" class="filter-btn" role="tab" data-tab="boss">Boss passives</button>
+            <button type="button" class="filter-btn" role="tab" data-tab="elements">Elements &amp; classes</button>
+            <button type="button" class="filter-btn" role="tab" data-tab="terms">Game terms</button>
+        </div>
+
+        <input type="search" id="glossary-search" class="glossary-search" placeholder="Search..." aria-label="Search the glossary">
+
+    </div>
+
+    <div id="glossary-filters" class="glossary-filters"></div>
+
+    <div id="glossary-content"></div>
+
+</main>
+
+<script src="js/heroScaling.js"></script>
+<script src="js/glossaryData.js"></script>
+<script src="js/glossary.js"></script>
+
+</body>
+
+</html>

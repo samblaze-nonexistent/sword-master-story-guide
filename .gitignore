@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+.claude/settings.local.json
+tools/hero-media/review/
+__pycache__/

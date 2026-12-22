@@ -1,0 +1,159 @@
+/* =========================================
+LUNAARCHIVE TIER LIST
+Same look as the Heroes page: flat panels
+(toolbar style), the same hero cards, one row
+per tier with the coloured tier letter on the left.
+========================================= */
+
+#tier.tier-page{
+padding-top:20px;
+}
+
+.tier-page > .hero-toolbar{
+margin-top:0;
+}
+
+.tier-note{
+margin:0;
+color:#8f8fb0;
+font-size:12px;
+}
+
+/* One panel per tier */
+
+.tier-board{
+display:flex;
+flex-direction:column;
+gap:8px;
+}
+
+.tier-line{
+--tier:#8B5CF6;
+display:flex;
+overflow:hidden;
+border:1px solid rgba(139,92,246,.2);
+border-radius:8px;
+background:rgba(21,22,37,.6);
+}
+
+.tier-ss{ --tier:#f5a524; }
+.tier-s{ --tier:#ef5da8; }
+.tier-a{ --tier:#4f9dff; }
+.tier-b{ --tier:#8B5CF6; }
+.tier-c{ --tier:#f08a3c; }
+.tier-d{ --tier:#4fbf6a; }
+.tier-f{ --tier:#6b6b80; }
+
+/* Left column: letter, short title, number of heroes */
+
+.tier-label{
+flex:0 0 96px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:4px;
+padding:12px 6px;
+border-right:1px solid rgba(139,92,246,.2);
+background:
+    linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--tier) 22%, transparent),
+        color-mix(in srgb, var(--tier) 8%, transparent)
+    );
+text-align:center;
+}
+
+.tier-letter{
+display:flex;
+align-items:center;
+justify-content:center;
+min-width:46px;
+height:46px;
+padding:0 6px;
+border-radius:6px;
+background:var(--tier);
+color:white;
+font-size:22px;
+font-weight:800;
+text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+
+.tier-name{
+color:#e6e6f5;
+font-size:12px;
+font-weight:700;
+text-transform:uppercase;
+letter-spacing:.05em;
+}
+
+.tier-num{
+color:#8f8fb0;
+font-size:12px;
+}
+
+/* Right side: the same cards as the Heroes page, a bit smaller */
+
+.tier-cards{
+flex:1;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+align-content:start;
+gap:8px;
+min-width:0;
+padding:10px;
+}
+
+.tier-cards .hero-card-name{
+padding:20px 4px 6px;
+font-size:12px;
+}
+
+.tier-empty{
+grid-column:1 / -1;
+margin:0;
+padding:14px 0;
+color:#8f8fb0;
+font-size:13px;
+}
+
+/* Phones: the label becomes a bar above the cards */
+
+@media (max-width:600px){
+
+.tier-line{
+flex-direction:column;
+}
+
+.tier-label{
+flex:none;
+flex-direction:row;
+justify-content:flex-start;
+gap:10px;
+padding:8px 10px;
+border-right:none;
+border-bottom:1px solid rgba(139,92,246,.2);
+}
+
+.tier-letter{
+min-width:34px;
+height:34px;
+font-size:17px;
+}
+
+.tier-num{
+margin-left:auto;
+}
+
+.tier-cards{
+grid-template-columns:repeat(4,1fr);
+gap:6px;
+padding:8px;
+}
+
+.tier-cards .hero-card-name{
+padding:14px 2px 4px;
+font-size:10px;
+}
+
+}

@@ -1,0 +1,176 @@
+/* =========================================
+HERO PAGE - SCALING TAB
+Same flat panels as the toolbar / skill cards.
+========================================= */
+
+.scaling-skills{
+display:grid;
+gap:8px;
+}
+
+.scaling-skill.is-locked{
+opacity:.5;
+}
+
+.scaling-unlock{
+margin-left:4px;
+background:rgba(255,255,255,.06);
+color:#8f8fb0;
+}
+
+.scaling-desc{
+margin:2px 0 0;
+color:#d6d6ea;
+font-size:14px;
+line-height:1.55;
+}
+
+.scaling-val{
+color:#f5c542;
+}
+
+.scaling-val.is-text{
+font-weight:600;
+}
+
+.scaling-growth{
+margin:8px 0 0;
+padding:0;
+list-style:none;
+color:#8f8fb0;
+font-size:12px;
+}
+
+.scaling-growth li + li{
+margin-top:2px;
+}
+
+.scaling-pos{
+display:inline-block;
+min-width:24px;
+color:#c4a3ff;
+}
+
+.scaling-title{
+margin:22px 0 8px;
+color:white;
+font-size:17px;
+}
+
+.scaling-attributes,
+.scaling-stats{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:8px;
+}
+
+.scaling-stats{
+grid-template-columns:repeat(3,1fr);
+margin-top:8px;
+}
+
+.scaling-attr,
+.scaling-stat{
+display:flex;
+flex-direction:column;
+gap:2px;
+padding:10px 12px;
+border:1px solid rgba(139,92,246,.2);
+border-radius:8px;
+background:rgba(21,22,37,.6);
+}
+
+.scaling-attr span,
+.scaling-stat span{
+color:#8f8fb0;
+font-size:12px;
+text-transform:uppercase;
+}
+
+.scaling-attr b,
+.scaling-stat b{
+color:white;
+font-size:18px;
+}
+
+.scaling-stat small{
+color:#8f8fb0;
+font-size:11px;
+}
+
+.scaling-stat .scaling-max{
+color:#f5c542;
+}
+
+.scaling-note{
+margin:10px 0 0;
+color:#8f8fb0;
+font-size:12px;
+line-height:1.5;
+}
+
+@media (max-width:600px){
+
+.scaling-attributes{
+grid-template-columns:repeat(3,1fr);
+}
+
+.scaling-stats{
+grid-template-columns:1fr;
+}
+
+}
+
+
+/* =========================================
+HERO PAGE - STATS TAB (values at the chosen level)
+========================================= */
+
+.stats-skills{
+display:grid;
+gap:8px;
+}
+
+.stats-skill .skill-info{
+min-width:0;
+width:100%;
+}
+
+.stats-skill.is-locked{
+opacity:.5;
+}
+
+.stats-values{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+gap:8px;
+margin-top:4px;
+}
+
+.stats-value{
+display:flex;
+flex-direction:column;
+gap:2px;
+padding:8px 10px;
+border:1px solid rgba(139,92,246,.2);
+border-radius:6px;
+background:rgba(255,255,255,.03);
+}
+
+.stats-value span{
+color:#8f8fb0;
+font-size:12px;
+}
+
+.stats-value b{
+font-size:18px;
+font-variant-numeric:tabular-nums;
+}
+
+.stats-value.is-fixed b{
+color:#e6e6f5;
+}
+
+.stats-value .is-text{
+font-size:13px;
+}

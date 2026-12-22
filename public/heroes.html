@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Heroes | LunaArchive</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html" class="active">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<main>
+
+<!-- ================= HEROES ================= -->
+
+<section id="heroes">
+
+    <div class="hero-toolbar">
+
+        <div class="hero-toolbar-top">
+
+            <input
+                type="search"
+                id="hero-search"
+                placeholder="Search a hero..."
+                autocomplete="off"
+                aria-label="Search a hero">
+
+            <span id="hero-count" class="hero-count"></span>
+
+        </div>
+
+        <div id="hero-filters" class="hero-filters"></div>
+
+    </div>
+
+
+    <div id="hero-list"></div>
+
+</section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/heroIcons.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/elementColors.js"></script>
+
+</body>
+
+</html>

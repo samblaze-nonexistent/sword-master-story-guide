@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LunaArchive | Sword Master Story Guide</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        <span>LunaArchive</span>
+    </div>
+
+    <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header>
+
+
+<main>
+
+<!-- ================= HERO / HOMEPAGE ================= -->
+
+<section id="home" class="home-section">
+
+    <div class="welcome-box">
+
+        <p id="greeting" class="small-title"></p>
+
+        <h1>
+            Hey there,<br>
+            <span>Sword Master!</span>
+        </h1>
+
+        <p class="welcome-text">
+
+            Your ultimate Sword Master Story guide.
+
+            Whether you're just beginning your journey
+            or chasing Rank #1, LunaArchive is here to
+            help you become even stronger!
+
+        </p>
+
+        <div class="welcome-buttons">
+
+            <button onclick="location.href='heroes.html'">
+                Explore Heroes
+            </button>
+
+            <button
+                class="secondary-button"
+                onclick="location.href='tier-list.html'">
+
+                View Tier List
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="artemis-home">
+
+        <img
+            src="images/Artemis.png"
+            class="artemis"
+            alt="Artemis">
+
+        <div class="artemis-bubble">
+
+            <p id="artemis-text">
+
+                Hi Sword Master!
+                I'm Artemis!
+
+                I'll guide you through every
+                hero, weapon, build and hidden
+                mechanic in Sword Master Story!
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= SEARCH ================= -->
+
+<section class="search-section">
+
+    <h2>What are you looking for?</h2>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search heroes..."
+    >
+
+</section>
+
+
+<!-- ================= CATEGORY CARDS ================= -->
+
+<section class="categories">
+
+    <div class="category-card">
+
+
+        <h3>Interface Guide</h3>
+
+        <p>
+            Learn every important feature
+            of Sword Master Story.
+        </p>
+
+    </div>
+
+
+    <div
+        class="category-card"
+        onclick="location.href='heroes.html'">
+
+
+        <h3>Heroes</h3>
+
+        <p>
+            Stats, roles, builds and
+            detailed hero guides.
+        </p>
+
+    </div>
+    <div
+    class="category-card"
+    onclick="location.href='weapons.html'">
+
+
+    <h3>Equipments</h3>
+
+    <p>
+        Find the best weapons, armor
+        and their best users.
+    </p>
+
+    </div>
+
+
+    <div class="category-card">
+
+
+        <h3>Armors</h3>
+
+        <p>
+            Discover the best equipment
+            for your heroes.
+        </p>
+
+    </div>
+
+
+    <div
+        class="category-card"
+        onclick="location.href='tier-list.html'">
+
+
+        <h3>Tier List</h3>
+
+        <p>
+            Our current meta rankings
+            for different content.
+        </p>
+
+    </div>
+
+
+    <div class="category-card">
+
+
+        <h3>Things You Should Know</h3>
+
+        <p>
+            Tips, tricks and hidden
+            mechanics.
+        </p>
+
+    </div>
+
+    <div
+    class="category-card"
+    onclick="location.href='giftcodes.html'">
+
+
+    <h3>Gift Codes</h3>
+
+    <p>
+        Find currently working
+        reward codes.
+    </p>
+
+    </div>
+
+</section>
+
+
+</main>
+
+
+<script src="js/data.js"></script>
+<script src="js/home.js"></script>
+<script src="js/elementColors.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+# Normalize line endings (LF) for every text file, whatever the OS.
+* text=auto eol=lf
+
+# Binary files: never touch them.
+*.png binary
+*.PNG binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.db binary

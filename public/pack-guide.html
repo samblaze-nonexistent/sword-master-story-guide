@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LunaArchive | Pack Guide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pack-guide.css?v=20260926-tierfix2">
+</head>
+<body>
+
+<div class="stars"></div>
+
+<header>
+    <div class="logo"><span>LunaArchive</span></div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html" class="active">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="pack-hero">
+    <div class="hero-orbit hero-orbit-one"></div>
+    <div class="hero-orbit hero-orbit-two"></div>
+
+    <div class="pack-hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SPENDING GUIDE</div>
+        <h1>Pack <span>Guide</span></h1>
+        <p class="pack-lead">
+            Turn your ADC into the progression you actually need.
+        </p>
+        <p class="pack-note">
+            Browse community rankings or use the calculator to see what fits your current budget.
+            ADC is used for calculations; real-money costs can vary by ADC bundle.
+        </p>
+        <div class="hero-mini-stats">
+            <div><strong>6</strong><span>Prototype Packs</span></div>
+            <div><strong>3</strong><span>Pack Types</span></div>
+            <div><strong>2</strong><span>Player Modes</span></div>
+        </div>
+    </div>
+
+    <div class="pack-hero-icon-wrap">
+        <div class="hero-glow"></div>
+    </div>
+</section>
+
+<section class="pack-calculator">
+    <div class="section-heading">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SPEND SMARTER</div>
+        <h2>Pack Calculator </h2>
+        <p class="section-description">
+            Choose your player type and ADC budget to find the highest-priority affordable pack.
+        </p>
+    </div>
+
+    <div class="calculator-panel">
+        <div class="calc-panel-decoration"></div>
+
+        <div class="calc-field">
+            <label>PLAYER TYPE</label>
+            <div class="mode-switch">
+                <button class="mode-btn active" data-mode="f2p">F2P</button>
+                <button class="mode-btn" data-mode="p2w">P2W</button>
+            </div>
+        </div>
+
+        <div class="calc-field">
+            <label for="budget-input">ADC BUDGET</label>
+            <div class="budget-input-wrap">
+                <input id="budget-input" type="number" min="0" step="10" value="3000" inputmode="numeric">
+                <strong>ADC</strong>
+            </div>
+            <input id="budget-range" type="range" min="0" max="10000" step="10" value="3000">
+            <div class="range-labels"><span>0</span><span>10,000 ADC</span></div>
+        </div>
+
+        <button id="calculate-btn" class="calculate-btn">
+ Calculate Recommendations <span class="btn-arrow">→</span>
+        </button>
+    </div>
+
+    <div id="calculator-results" class="calculator-results"></div>
+</section>
+
+<section class="pack-tier-section">
+    <div class="section-heading">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> COMMUNITY RANKINGS</div>
+        <h2>Pack Tier List </h2>
+        <p class="section-description">
+            Compare limited, one-time, and monthly packs without leaving LunaArchive.
+        </p>
+    </div>
+
+    <div class="pack-controls">
+        <div class="filter-group">
+            <button class="pack-filter active" data-category="all">All</button>
+            <button class="pack-filter" data-category="limited">Limited</button>
+            <button class="pack-filter" data-category="oneTime">One-Time</button>
+            <button class="pack-filter" data-category="monthly">Monthly</button>
+        </div>
+
+        <div class="filter-group mode-filter">
+            <button class="rank-mode active" data-mode="f2p">F2P</button>
+            <button class="rank-mode" data-mode="p2w">P2W</button>
+        </div>
+    </div>
+
+    <div id="pack-tier-list"></div>
+</section>
+
+<section class="pack-methodology">
+    <div class="method-card">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> GUIDE LOGIC</div>
+        <h2>Why the rankings can change</h2>
+        <p>
+            F2P and P2W accounts value resources differently. The guide therefore uses
+            separate progression priorities instead of treating every resource as equal.
+        </p>
+
+        <div class="weight-grid">
+            <div class="weight-card f2p-weight">
+                <div class="weight-head"><strong>F2P PRIORITIES</strong></div>
+                <span>Character ×2.0</span>
+                <span>Weapon / Armor ×1.5</span>
+                <span>Potential ×1.0</span>
+                <span>Stones ×1.0</span>
+                <span>Misc ×0.5</span>
+            </div>
+
+            <div class="weight-card p2w-weight">
+                <div class="weight-head"><strong>P2W PRIORITIES</strong></div>
+                <span>Stones ×2.0</span>
+                <span>Potential ×2.0</span>
+                <span>Character ×0.9</span>
+                <span>Weapon / Armor ×0.8</span>
+                <span>Misc ×0.5</span>
+            </div>
+        </div>
+
+        <div class="method-note">
+            <span>ⓘ</span>
+            The current calculator follows the supplied guide tiers directly.
+            True item-level budget optimization will be added once item-value grades are supplied.
+        </div>
+    </div>
+</section>
+
+</main>
+
+<div id="pack-modal" class="pack-modal">
+    <div class="pack-modal-content">
+        <button id="pack-modal-close" class="pack-close" aria-label="Close">×</button>
+        <div id="pack-modal-body"></div>
+    </div>
+</div>
+
+<script src="js/packGuideData.js"></script>
+<script src="js/packGuide.js?v=20260926-tierfix2"></script>
+</body>
+</html>

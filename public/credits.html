@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Credits | LunaArchive</title><link rel="stylesheet" href="css/style.css"><style>
+
+/* ============================= */
+/*        CREDITS PAGE           */
+/* ============================= */
+
+.credits-page{
+    min-height:100vh;
+    padding:70px 20px 90px;
+    position:relative;
+    overflow:hidden;
+}
+
+/* Decorative stars */
+
+.credits-page::before,
+.credits-page::after{
+    content:none;
+    position:absolute;
+    color:rgba(255,255,255,0.12);
+    font-size:28px;
+    letter-spacing:25px;
+    pointer-events:none;
+    animation:creditsFloat 8s ease-in-out infinite;
+}
+
+.credits-page::before{
+    top:12%;
+    left:5%;
+}
+
+.credits-page::after{
+    bottom:15%;
+    right:3%;
+    animation-delay:2s;
+}
+
+@keyframes creditsFloat{
+    0%,100%{
+        transform:translateY(0px);
+        opacity:.5;
+    }
+    50%{
+        transform:translateY(-15px);
+        opacity:1;
+    }
+}
+
+/* Main title */
+
+.credits-title{
+    text-align:center;
+    margin-bottom:15px;
+    font-size:clamp(36px,8vw,64px);
+    font-weight:800;
+    letter-spacing:2px;
+
+    background:linear-gradient(
+        90deg,
+        #ffffff,
+        #d8c7ff,
+        #ffffff
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+
+    text-shadow:
+        0 0 25px rgba(180,140,255,.35);
+}
+
+.credits-subtitle{
+    text-align:center;
+    max-width:650px;
+    margin:0 auto 50px;
+    color:#aaa;
+    font-size:16px;
+    line-height:1.7;
+}
+
+/* Decorative divider */
+
+.credits-divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    margin:0 auto 45px;
+    max-width:500px;
+    color:#cdb8ff;
+}
+
+.credits-divider::before,
+.credits-divider::after{
+    content:"";
+    height:1px;
+    flex:1;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(190,160,255,.6)
+    );
+}
+
+.credits-divider::after{
+    background:linear-gradient(
+        90deg,
+        rgba(190,160,255,.6),
+        transparent
+    );
+}
+
+/* Credit cards */
+
+.credit-card{
+    position:relative;
+    max-width:720px;
+    margin:0 auto 25px;
+    padding:30px 32px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.10);
+
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.25);
+
+    transition:
+        transform .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.credit-card:hover{
+    transform:translateY(-6px);
+
+    border-color:rgba(200,170,255,.45);
+
+    box-shadow:
+        0 20px 50px rgba(150,100,255,.16),
+        0 0 25px rgba(190,160,255,.08);
+}
+
+/* Card heading */
+
+.credit-card h2{
+    margin:0 0 20px;
+
+    font-size:22px;
+    color:#e8ddff;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+/* Contributor rows */
+
+.credit-person{
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    padding:14px 16px;
+    margin:9px 0;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.035);
+
+    color:#ddd;
+
+    transition:
+        background .25s ease,
+        transform .25s ease;
+}
+
+.credit-person:hover{
+    background:rgba(200,170,255,.08);
+    transform:translateX(5px);
+}
+
+.credit-icon{
+    width:38px;
+    height:38px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:rgba(190,160,255,.10);
+
+    font-size:18px;
+}
+
+.credit-name{
+    font-weight:600;
+}
+
+.credit-role{
+    display:block;
+    margin-top:3px;
+    font-size:13px;
+    color:#888;
+}
+
+/* Artwork */
+
+.artwork-credit{
+    color:#ddd;
+    line-height:1.7;
+}
+
+.artwork-credit strong{
+    color:#d8c7ff;
+}
+
+/* Creator */
+
+.creator-card{
+    text-align:center;
+    padding:38px 30px;
+}
+
+.creator-symbol{
+    width:70px;
+    height:70px;
+    margin:0 auto 18px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    font-size:32px;
+
+    background:rgba(190,160,255,.08);
+
+    border:1px solid rgba(210,180,255,.25);
+
+    box-shadow:
+        0 0 30px rgba(180,140,255,.15);
+}
+
+.creator-name{
+    font-size:25px;
+    font-weight:700;
+    color:#eee;
+    margin-bottom:10px;
+}
+
+.creator-message{
+    color:#999;
+    line-height:1.7;
+    max-width:500px;
+    margin:auto;
+}
+
+/* Closing message */
+
+.credits-ending{
+    text-align:center;
+    max-width:650px;
+    margin:65px auto 0;
+}
+
+.credits-ending .moon{
+    font-size:32px;
+    margin-bottom:15px;
+    display:block;
+
+    filter:drop-shadow(
+        0 0 12px rgba(210,190,255,.45)
+    );
+}
+
+.credits-ending p{
+    color:#888;
+    line-height:1.8;
+    font-size:14px;
+}
+
+.credits-ending strong{
+    color:#cdb8ff;
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    .credits-page{
+        padding:50px 15px 70px;
+    }
+
+    .credit-card{
+        padding:24px 20px;
+        border-radius:17px;
+    }
+
+    .credits-title{
+        font-size:38px;
+    }
+
+    .credits-subtitle{
+        font-size:14px;
+    }
+
+    .credit-card h2{
+        font-size:19px;
+    }
+
+}
+
+</style></head><body><header><div class="logo">
+LunaArchive
+</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="heroes.html">Heroes</a>
+        <a href="weapons.html">Equipments</a>
+        <a href="calc.html">Calculator</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="boss-planner.html">Boss Planner</a>
+        <a href="tier-list.html">Tier List</a>
+        <a href="pack-guide.html">Pack Guide</a>
+        <a href="giftcodes.html">Gift Codes</a>
+        <a href="credits.html" class="active">Credits</a>
+        <a href="account.html">Account</a>
+    </nav>
+
+</header><section class="hero-page credits-page"><h1 class="credits-title">
+Special Thanks
+</h1><p class="credits-subtitle">
+Every archive is built from the knowledge, creativity,
+and support of a community.
+<br>
+These are the people and sources who helped make
+LunaArchive what it is today.
+</p><!-- GUIDE CONTRIBUTORS --><div class="credit-card"><h2>Guide Contributors</h2><div class="credit-person"><div>
+<div class="credit-name">
+DiscordUser1
+</div><span class="credit-role">
+Guide information &amp; research
+</span>
+</div></div><div class="credit-person"><div>
+<div class="credit-name">
+DiscordUser2
+</div><span class="credit-role">
+Guide information &amp; research
+</span>
+</div></div><div class="credit-person"><div>
+<div class="credit-name">
+DiscordUser3
+</div><span class="credit-role">
+Guide information &amp; research
+</span>
+</div></div></div><!-- ARTWORK --><div class="credit-card"><h2>Artwork</h2><p class="artwork-credit">
+Artwork and game assets credited to
+<strong>•••••••••••••</strong>.
+</p></div><!-- CREATOR --><div class="credit-card creator-card"><div class="creator-name">
+LunaArchive by SamBLaze
+</div><p class="creator-message">
+Built with curiosity, passion, lots of coffee,
+and probably an unreasonable number of late nights.
+<br><br>
+Thank you for visiting LunaArchive.
+</p></div><!-- ENDING --><div class="credits-ending"> 
+<p>
+To everyone who contributed, corrected information,
+shared knowledge, or simply visited the archive —
+<strong>thank you.</strong>
+</p><p>
+May the archive continue to grow.
+<br>
+<strong>See you among the stars.</strong>
+</p></div></section></body></html>
