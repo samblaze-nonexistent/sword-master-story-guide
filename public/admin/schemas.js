@@ -189,6 +189,14 @@ const SCHEMAS = {
             // One picker per slot: recommended.weapon, recommended.helmet, etc.
             ...EQUIPMENT_SLOTS.map(([slot, label]) => ({ key: `recommended.${slot}`, label, type: "equipment", slot })),
             {
+                key: "alternatives", label: "Alternative setups", type: "objectList", addLabel: "Add alternative setup",
+                itemLabel: setup => setup.name || "Alternative setup",
+                fields: [
+                    { key: "name", label: "Setup name (e.g. Boss, PvP, Budget)" },
+                    ...EQUIPMENT_SLOTS.map(([slot, label]) => ({ key: slot, label, type: "equipment", slot }))
+                ]
+            },
+            {
                 key: "skills", label: "Skills", type: "objectList", addLabel: "Add skill",
                 itemLabel: skill => `${skill.name || "New skill"}${skill.type ? ` — ${skill.type}` : ""}`,
                 fields: [

@@ -601,6 +601,7 @@ ${
 
     // ================= EQUIPMENT =================
     // Picked in the admin panel: hero.recommended = { weapon: id, helmet: id, ... }
+    // and hero.alternatives = [{ name, weapon: id, helmet: id, ... }]
 
     document.getElementById("equipment-btn").onclick =
         function () {
@@ -611,7 +612,7 @@ ${
             const escape = text => String(text || "")
                 .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-            const section = (title, slots) => {
+            const section = (picks, title, slots) => {
                 const cards = slots
                     .map(slot => weapons.find(item => item.id === picks[slot]))
                     .filter(Boolean)
@@ -627,9 +628,19 @@ ${
                     : "";
             };
 
-            const html =
-                section("Weapon", ["weapon"]) +
-                section("Armor", ["helmet", "armor", "ring", "boots", "gloves"]);
+            const setup = items =>
+                section(items, "Weapon", ["weapon"]) +
+                section(items, "Armor", ["helmet", "armor", "ring", "boots", "gloves"]);
+
+            const alternatives = (hero.alternatives || [])
+                .map((alt, index) => {
+                    const cards = setup(alt);
+                    const name = escape(alt.name || `Alternative ${index + 1}`);
+                    return cards ? `<h2>${name}</h2>${cards}` : "";
+                })
+                .join("");
+
+            const html = setup(picks) + alternatives;
 
             content.innerHTML = `
                 <h2>Recommended Equipment</h2>
