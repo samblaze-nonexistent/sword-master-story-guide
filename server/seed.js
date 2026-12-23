@@ -7,15 +7,15 @@ const store = require("./db");
 
 const SEED_FILE = path.join(__dirname, "seed", "initial-data.json");
 
-function seed() {
+async function seed() {
     const { collections, settings } = JSON.parse(fs.readFileSync(SEED_FILE, "utf8"));
 
-    store.transaction(() => {
+    await store.transaction(async () => {
         for (const [collection, items] of Object.entries(collections)) {
-            items.forEach((item, index) => store.upsertItem(collection, item, index));
+            for (const [index, item] of items.entries()) await store.upsertItem(collection, item, index);
         }
         for (const [key, value] of Object.entries(settings)) {
-            store.setSetting(key, value);
+            await store.setSetting(key, value);
         }
     });
 
@@ -30,37 +30,32 @@ function seed() {
 // not have yet (e.g. `rarity`). Each seed item is handled once (kept in the
 // seed_synced table), so an item deleted in the admin does not come back on
 // the next start.
-function syncSeed() {
+async function syncSeed() {
     const { collections } = JSON.parse(fs.readFileSync(SEED_FILE, "utf8"));
-    store.db.exec(`
-        CREATE TABLE IF NOT EXISTS seed_synced (
-            collection  TEXT NOT NULL,
-            id          TEXT NOT NULL,
-            PRIMARY KEY (collection, id)
-        );
-    `);
-    const isSynced = store.db.prepare("SELECT 1 FROM seed_synced WHERE collection = ? AND id = ?");
-    const markSynced = store.db.prepare("INSERT OR IGNORE INTO seed_synced (collection, id) VALUES (?, ?)");
+    // Read once: one query per item would slow down every start.
+    const { rows } = await store.query("SELECT collection, id FROM seed_synced");
+    const synced = new Set(rows.map(row => `${row.collection}/${row.id}`));
     const counts = { added: 0, updated: 0 };
 
-    store.transaction(() => {
+    await store.transaction(async () => {
         for (const [collection, items] of Object.entries(collections)) {
-            items.forEach((item, index) => {
+            for (const [index, item] of items.entries()) {
                 const id = String(item.id);
-                if (isSynced.get(collection, id)) return;
-                markSynced.run(collection, id);
-                const current = store.getItem(collection, id);
+                if (synced.has(`${collection}/${id}`)) continue;
+                await store.query(
+                    "INSERT INTO seed_synced (collection, id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [collection, id]);
+                const current = await store.getItem(collection, id);
                 if (!current) {
-                    store.upsertItem(collection, item, index);
+                    await store.upsertItem(collection, item, index);
                     counts.added++;
-                    return;
+                    continue;
                 }
                 const missing = Object.keys(item).filter(key => !(key in current));
-                if (missing.length === 0) return;
+                if (missing.length === 0) continue;
                 missing.forEach(key => { current[key] = item[key]; });
-                store.upsertItem(collection, current, store.getItemPosition(collection, id));
+                await store.upsertItem(collection, current, await store.getItemPosition(collection, id));
                 counts.updated++;
-            });
+            }
         }
     });
 
@@ -70,9 +65,13 @@ function syncSeed() {
 module.exports = { seed, syncSeed };
 
 if (require.main === module) {
-    if (!store.isEmpty() && !process.argv.includes("--force")) {
-        console.log("Database already contains data. Use `npm run seed -- --force` to overwrite.");
-        process.exit(0);
-    }
-    console.log("Seeded:", seed());
+    (async () => {
+        await store.init();
+        if (!(await store.isEmpty()) && !process.argv.includes("--force")) {
+            console.log("Database already contains data. Use `npm run seed -- --force` to overwrite.");
+        } else {
+            console.log("Seeded:", await seed());
+        }
+        await store.close();
+    })().catch(err => { console.error(err); process.exit(1); });
 }

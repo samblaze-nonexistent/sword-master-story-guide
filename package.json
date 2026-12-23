@@ -5,16 +5,17 @@
   "description": "LunaArchive - Sword Master Story guide (front-end + API + admin)",
   "main": "server/index.js",
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
   },
   "scripts": {
-    "start": "node --experimental-sqlite server/index.js",
-    "dev": "node --experimental-sqlite --watch server/index.js",
-    "seed": "node --experimental-sqlite server/seed.js",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js",
     "extract": "node server/scripts/extract-legacy.js",
-    "create-admin": "node --experimental-sqlite server/scripts/create-admin.js"
+    "create-admin": "node server/scripts/create-admin.js"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.13.0"
   }
 }

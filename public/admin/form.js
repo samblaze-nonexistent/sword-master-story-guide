@@ -163,6 +163,18 @@ const FIELD_TYPES = {
         };
     },
 
+    // One item of the Equipments collection, limited to one slot. Stores its id.
+    equipment(field, value, ctx) {
+        const items = (ctx.equipment || [])
+            .filter(item => (item.slot || "weapon") === field.slot)
+            .sort((a, b) => a.name.localeCompare(b.name));
+        const select = FIELD_TYPES.select(
+            { ...field, options: [["", "— None"], ...items.map(item => [item.id, item.name])] },
+            value, ctx
+        );
+        return { el: select.el, getValue: () => select.getValue() || undefined };
+    },
+
     image(field, value, ctx) {
         const id = nextFieldId();
         const folder = field.folder || ctx.uploadFolder || "misc";

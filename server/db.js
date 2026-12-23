@@ -1,149 +1,137 @@
-// SQLite access layer (uses the SQLite module built into Node >= 22.13).
+// Postgres access layer (Supabase).
 //
 // Game data changes every month, so each entity is stored as a JSON
 // document: new fields can be added from the admin panel without any
 // database migration.
-const path = require("node:path");
-const fs = require("node:fs");
-const { DatabaseSync } = require("node:sqlite");
+const { AsyncLocalStorage } = require("node:async_hooks");
+const { Pool } = require("pg");
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, "..", "data", "lunaarchive.db");
+const { DATABASE_URL, DATABASE_CA } = process.env;
+if (!DATABASE_URL) {
+    throw new Error("DATABASE_URL is missing (Supabase: Connect > Session pooler).");
+}
+
+const local = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL);
+const pool = new Pool({
+    connectionString: DATABASE_URL,
+    max: 5,
+    ssl: local ? false : DATABASE_CA ? { ca: DATABASE_CA } : { rejectUnauthorized: false }
+});
+pool.on("error", err => console.error("Database connection lost:", err.message));
 
 // Collections exposed by the API. Anything else is rejected.
 const COLLECTIONS = ["heroes", "weapons", "packs", "coupons"];
 
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-const db = new DatabaseSync(DB_PATH);
+// Queries made inside transaction() use that transaction's connection.
+const current = new AsyncLocalStorage();
+const query = (sql, params) => (current.getStore() || pool).query(sql, params);
+const one = async (sql, params) => (await query(sql, params)).rows[0] || null;
 
-db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
+// Same "YYYY-MM-DD HH:MM:SS" (UTC) text format everywhere.
+const NOW = "to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS')";
 
-    CREATE TABLE IF NOT EXISTS items (
-        collection  TEXT    NOT NULL,
-        id          TEXT    NOT NULL,
-        position    INTEGER NOT NULL DEFAULT 0,
-        data        TEXT    NOT NULL,
-        updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
-        PRIMARY KEY (collection, id)
-    );
-
-    CREATE TABLE IF NOT EXISTS settings (
-        key         TEXT PRIMARY KEY,
-        value       TEXT NOT NULL,
-        updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS users (
-        id             INTEGER PRIMARY KEY AUTOINCREMENT,
-        username       TEXT NOT NULL UNIQUE COLLATE NOCASE,
-        password_hash  TEXT NOT NULL,
-        created_at     TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-
-    -- Only a SHA-256 hash of the session token is stored: a leaked
-    -- database does not allow hijacking open sessions.
-    CREATE TABLE IF NOT EXISTS sessions (
-        token_hash  TEXT PRIMARY KEY,
-        user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-        expires_at  INTEGER NOT NULL,
-        created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-`);
-
-const statements = {
-    list: db.prepare("SELECT data FROM items WHERE collection = ? ORDER BY position, id"),
-    get: db.prepare("SELECT data FROM items WHERE collection = ? AND id = ?"),
-    upsert: db.prepare(`
-        INSERT INTO items (collection, id, position, data) VALUES (?, ?, ?, ?)
-        ON CONFLICT (collection, id) DO UPDATE SET
-            position = excluded.position,
-            data = excluded.data,
-            updated_at = datetime('now')
-    `),
-    getPosition: db.prepare("SELECT position FROM items WHERE collection = ? AND id = ?"),
-    nextPosition: db.prepare("SELECT COALESCE(MAX(position), -1) + 1 AS p FROM items WHERE collection = ?"),
-    delete: db.prepare("DELETE FROM items WHERE collection = ? AND id = ?"),
-    count: db.prepare("SELECT COUNT(*) AS n FROM items"),
-    getSetting: db.prepare("SELECT value FROM settings WHERE key = ?"),
-    listSettings: db.prepare("SELECT key, value FROM settings ORDER BY key"),
-    upsertSetting: db.prepare(`
-        INSERT INTO settings (key, value) VALUES (?, ?)
-        ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')
-    `)
+// Row level security is enabled with no policy: Supabase's public Data API
+// cannot read these tables. The server connects as their owner.
+const TABLES = {
+    items: `collection TEXT NOT NULL, id TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0,
+            data TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT ${NOW}, PRIMARY KEY (collection, id)`,
+    settings: `key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT ${NOW}`,
+    seed_synced: `collection TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (collection, id)`,
+    users: `id SERIAL PRIMARY KEY, username TEXT NOT NULL, password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT ${NOW}`,
+    sessions: `token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            expires_at BIGINT NOT NULL, created_at TEXT NOT NULL DEFAULT ${NOW}`,
+    players: `id SERIAL PRIMARY KEY, username TEXT NOT NULL, password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT ${NOW}`,
+    player_sessions: `token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            expires_at BIGINT NOT NULL`,
+    player_profiles: `player_id INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+            data TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT ${NOW}`
 };
 
-function listItems(collection) {
-    return statements.list.all(collection).map(row => JSON.parse(row.data));
+async function init() {
+    for (const [name, columns] of Object.entries(TABLES)) {
+        await query(`CREATE TABLE IF NOT EXISTS ${name} (${columns})`);
+        await query(`ALTER TABLE ${name} ENABLE ROW LEVEL SECURITY`);
+    }
+    // Usernames are unique whatever their letter case.
+    for (const name of ["users", "players"]) {
+        await query(`CREATE UNIQUE INDEX IF NOT EXISTS ${name}_username ON ${name} (lower(username))`);
+    }
 }
 
-function getItem(collection, id) {
-    const row = statements.get.get(collection, String(id));
+async function listItems(collection) {
+    const { rows } = await query("SELECT data FROM items WHERE collection = $1 ORDER BY position, id", [collection]);
+    return rows.map(row => JSON.parse(row.data));
+}
+
+async function getItem(collection, id) {
+    const row = await one("SELECT data FROM items WHERE collection = $1 AND id = $2", [collection, String(id)]);
     return row ? JSON.parse(row.data) : null;
 }
 
-function upsertItem(collection, item, position = 0) {
-    statements.upsert.run(collection, String(item.id), position, JSON.stringify(item));
+async function upsertItem(collection, item, position = 0) {
+    await query(`
+        INSERT INTO items (collection, id, position, data) VALUES ($1, $2, $3, $4)
+        ON CONFLICT (collection, id) DO UPDATE SET
+            position = excluded.position, data = excluded.data, updated_at = ${NOW}
+    `, [collection, String(item.id), position, JSON.stringify(item)]);
 }
 
 // Position of an existing item, or null if it does not exist.
-function getItemPosition(collection, id) {
-    const row = statements.getPosition.get(collection, String(id));
+async function getItemPosition(collection, id) {
+    const row = await one("SELECT position FROM items WHERE collection = $1 AND id = $2", [collection, String(id)]);
     return row ? row.position : null;
 }
 
-function nextPosition(collection) {
-    return statements.nextPosition.get(collection).p;
+async function nextPosition(collection) {
+    return (await one("SELECT COALESCE(MAX(position), -1) + 1 AS p FROM items WHERE collection = $1", [collection])).p;
 }
 
 // Returns true if an item was deleted.
-function deleteItem(collection, id) {
-    return statements.delete.run(collection, String(id)).changes > 0;
+async function deleteItem(collection, id) {
+    const result = await query("DELETE FROM items WHERE collection = $1 AND id = $2", [collection, String(id)]);
+    return result.rowCount > 0;
 }
 
-function getSetting(key) {
-    const row = statements.getSetting.get(key);
+async function getSetting(key) {
+    const row = await one("SELECT value FROM settings WHERE key = $1", [key]);
     return row ? JSON.parse(row.value) : null;
 }
 
-function listSettings() {
-    return Object.fromEntries(
-        statements.listSettings.all().map(row => [row.key, JSON.parse(row.value)])
-    );
+async function listSettings() {
+    const { rows } = await query("SELECT key, value FROM settings ORDER BY key");
+    return Object.fromEntries(rows.map(row => [row.key, JSON.parse(row.value)]));
 }
 
-function setSetting(key, value) {
-    statements.upsertSetting.run(key, JSON.stringify(value));
+async function setSetting(key, value) {
+    await query(`
+        INSERT INTO settings (key, value) VALUES ($1, $2)
+        ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = ${NOW}
+    `, [key, JSON.stringify(value)]);
 }
 
-function isEmpty() {
-    return statements.count.get().n === 0;
+async function isEmpty() {
+    return !(await one("SELECT 1 FROM items LIMIT 1"));
 }
 
-function transaction(fn) {
-    db.exec("BEGIN");
+async function transaction(fn) {
+    const client = await pool.connect();
     try {
-        const result = fn();
-        db.exec("COMMIT");
+        await client.query("BEGIN");
+        const result = await current.run(client, fn);
+        await client.query("COMMIT");
         return result;
     } catch (err) {
-        db.exec("ROLLBACK");
+        await client.query("ROLLBACK");
         throw err;
+    } finally {
+        client.release();
     }
 }
 
 module.exports = {
-    db,
-    COLLECTIONS,
-    listItems,
-    getItem,
-    upsertItem,
-    getItemPosition,
-    nextPosition,
-    deleteItem,
-    getSetting,
-    listSettings,
-    setSetting,
-    isEmpty,
-    transaction
+    query, one, init, NOW, close: () => pool.end(),
+    COLLECTIONS, listItems, getItem, upsertItem, getItemPosition, nextPosition, deleteItem,
+    getSetting, listSettings, setSetting, isEmpty, transaction
 };

@@ -185,6 +185,9 @@ const SCHEMAS = {
             { key: "rating", label: "Rating text", placeholder: "SS tier", help: "Shown on the hero card." },
             { key: "best", label: "Best for", placeholder: "Story, Light Bosses" },
             { key: "tip", label: "Tip / guide", type: "textarea", rows: 6 },
+            { type: "section", label: "Recommended equipment" },
+            // One picker per slot: recommended.weapon, recommended.helmet, etc.
+            ...EQUIPMENT_SLOTS.map(([slot, label]) => ({ key: `recommended.${slot}`, label, type: "equipment", slot })),
             {
                 key: "skills", label: "Skills", type: "objectList", addLabel: "Add skill",
                 itemLabel: skill => `${skill.name || "New skill"}${skill.type ? ` — ${skill.type}` : ""}`,

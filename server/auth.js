@@ -2,7 +2,7 @@
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
 const express = require("express");
-const { db } = require("./db");
+const store = require("./db");
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -39,43 +39,31 @@ const DUMMY_HASH_PROMISE = hashPassword(crypto.randomBytes(16).toString("hex"));
 
 // ---------- Users ----------
 
-const userStatements = {
-    byName: db.prepare("SELECT id, username, password_hash FROM users WHERE username = ?"),
-    insert: db.prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)"),
-    updatePassword: db.prepare("UPDATE users SET password_hash = ? WHERE username = ?")
-};
+const findUser = username => store.one(
+    "SELECT id, username, password_hash FROM users WHERE lower(username) = lower($1)", [username]);
 
 async function createOrUpdateUser(username, password) {
     const hash = await hashPassword(password);
-    if (userStatements.byName.get(username)) {
-        userStatements.updatePassword.run(hash, username);
+    const user = await findUser(username);
+    if (user) {
+        await store.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, user.id]);
         // Changing a password logs out every open session of that user.
-        db.prepare("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?)").run(username);
+        await store.query("DELETE FROM sessions WHERE user_id = $1", [user.id]);
         return "updated";
     }
-    userStatements.insert.run(username, hash);
+    await store.query("INSERT INTO users (username, password_hash) VALUES ($1, $2)", [username, hash]);
     return "created";
 }
 
 // ---------- Sessions ----------
 
-const sessionStatements = {
-    insert: db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)"),
-    find: db.prepare(`
-        SELECT users.id, users.username FROM sessions
-        JOIN users ON users.id = sessions.user_id
-        WHERE sessions.token_hash = ? AND sessions.expires_at > ?
-    `),
-    delete: db.prepare("DELETE FROM sessions WHERE token_hash = ?"),
-    purgeExpired: db.prepare("DELETE FROM sessions WHERE expires_at <= ?")
-};
-
 const sha256 = value => crypto.createHash("sha256").update(value).digest("hex");
 
-function createSession(userId) {
-    sessionStatements.purgeExpired.run(Date.now());
+async function createSession(userId) {
+    await store.query("DELETE FROM sessions WHERE expires_at <= $1", [Date.now()]);
     const token = crypto.randomBytes(32).toString("base64url");
-    sessionStatements.insert.run(sha256(token), userId, Date.now() + SESSION_DURATION_MS);
+    await store.query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+        [sha256(token), userId, Date.now() + SESSION_DURATION_MS]);
     return token;
 }
 
@@ -98,9 +86,13 @@ function cookieOptions() {
 }
 
 // Attaches req.user when a valid session cookie is present.
-function loadUser(req, res, next) {
+async function loadUser(req, res, next) {
     const token = readSessionToken(req);
-    req.user = token ? sessionStatements.find.get(sha256(token), Date.now()) || null : null;
+    req.user = token ? await store.one(`
+        SELECT users.id, users.username FROM sessions
+        JOIN users ON users.id = sessions.user_id
+        WHERE sessions.token_hash = $1 AND sessions.expires_at > $2
+    `, [sha256(token), Date.now()]) : null;
     next();
 }
 
@@ -176,7 +168,7 @@ router.post("/login", async (req, res, next) => {
             return res.status(429).json({ error: "Too many attempts, try again later", retryAfter: wait });
         }
 
-        const user = userStatements.byName.get(username);
+        const user = await findUser(username);
         const ok = await verifyPassword(password, user ? user.password_hash : await DUMMY_HASH_PROMISE);
 
         if (!user || !ok) {
@@ -185,7 +177,7 @@ router.post("/login", async (req, res, next) => {
         }
 
         keys.forEach(key => failures.delete(key));
-        const token = createSession(user.id);
+        const token = await createSession(user.id);
         res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: SESSION_DURATION_MS });
         res.json({ username: user.username });
     } catch (err) {
@@ -193,9 +185,9 @@ router.post("/login", async (req, res, next) => {
     }
 });
 
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
     const token = readSessionToken(req);
-    if (token) sessionStatements.delete.run(sha256(token));
+    if (token) await store.query("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
     res.clearCookie(COOKIE_NAME, cookieOptions());
     res.json({ ok: true });
 });
@@ -222,5 +214,5 @@ module.exports = {
     requireAdmin,
     checkOrigin,
     createOrUpdateUser,
-    userExists: username => Boolean(userStatements.byName.get(username))
+    userExists: async username => Boolean(await findUser(username))
 };

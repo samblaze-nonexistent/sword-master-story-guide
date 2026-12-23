@@ -3,7 +3,7 @@
 // accounts (users / sessions tables): a player account has no admin access.
 const crypto = require("node:crypto");
 const express = require("express");
-const { db } = require("./db");
+const store = require("./db");
 const { hashPassword, verifyPassword, sha256, readCookie, cookieOptions } = require("./auth");
 
 const COOKIE_NAME = "luna_player";
@@ -13,58 +13,27 @@ const USERNAME = /^[A-Za-z0-9_-]{3,24}$/;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
 
-db.exec(`
-    CREATE TABLE IF NOT EXISTS players (
-        id             INTEGER PRIMARY KEY AUTOINCREMENT,
-        username       TEXT NOT NULL UNIQUE COLLATE NOCASE,
-        password_hash  TEXT NOT NULL,
-        created_at     TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-
-    -- Only a SHA-256 hash of the session token is stored.
-    CREATE TABLE IF NOT EXISTS player_sessions (
-        token_hash  TEXT PRIMARY KEY,
-        player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-        expires_at  INTEGER NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS player_profiles (
-        player_id   INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
-        data        TEXT NOT NULL,
-        updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-`);
-
-const q = {
-    byName: db.prepare("SELECT id, username, password_hash FROM players WHERE username = ?"),
-    insert: db.prepare("INSERT INTO players (username, password_hash) VALUES (?, ?)"),
-    sessionInsert: db.prepare("INSERT INTO player_sessions (token_hash, player_id, expires_at) VALUES (?, ?, ?)"),
-    sessionFind: db.prepare(`
-        SELECT players.id, players.username FROM player_sessions
-        JOIN players ON players.id = player_sessions.player_id
-        WHERE player_sessions.token_hash = ? AND player_sessions.expires_at > ?
-    `),
-    sessionDelete: db.prepare("DELETE FROM player_sessions WHERE token_hash = ?"),
-    sessionPurge: db.prepare("DELETE FROM player_sessions WHERE expires_at <= ?"),
-    profileGet: db.prepare("SELECT data, updated_at FROM player_profiles WHERE player_id = ?"),
-    profileSet: db.prepare(`
-        INSERT INTO player_profiles (player_id, data, updated_at) VALUES (?, ?, datetime('now'))
-        ON CONFLICT(player_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
-    `)
-};
+const findPlayer = username => store.one(
+    "SELECT id, username, password_hash FROM players WHERE lower(username) = lower($1)", [username]);
 
 const DUMMY_HASH = hashPassword(crypto.randomBytes(16).toString("hex"));
 
-function startSession(res, playerId) {
-    q.sessionPurge.run(Date.now());
+async function startSession(res, playerId) {
+    await store.query("DELETE FROM player_sessions WHERE expires_at <= $1", [Date.now()]);
     const token = crypto.randomBytes(32).toString("base64url");
-    q.sessionInsert.run(sha256(token), playerId, Date.now() + SESSION_DURATION_MS);
+    await store.query("INSERT INTO player_sessions (token_hash, player_id, expires_at) VALUES ($1, $2, $3)",
+        [sha256(token), playerId, Date.now() + SESSION_DURATION_MS]);
     res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: SESSION_DURATION_MS });
 }
 
-function currentPlayer(req) {
+async function currentPlayer(req) {
     const token = readCookie(req, COOKIE_NAME);
-    return token ? q.sessionFind.get(sha256(token), Date.now()) || null : null;
+    if (!token) return null;
+    return store.one(`
+        SELECT players.id, players.username FROM player_sessions
+        JOIN players ON players.id = player_sessions.player_id
+        WHERE player_sessions.token_hash = $1 AND player_sessions.expires_at > $2
+    `, [sha256(token), Date.now()]);
 }
 
 // ---------- Rate limiting (in memory) ----------
@@ -105,9 +74,11 @@ router.post("/register", async (req, res, next) => {
         if (c.password.length < MIN_PASSWORD || c.password.length > MAX_PASSWORD) {
             return res.status(400).json({ error: `Password: at least ${MIN_PASSWORD} characters` });
         }
-        if (q.byName.get(c.username)) return res.status(409).json({ error: "This username is taken" });
-        const { lastInsertRowid } = q.insert.run(c.username, await hashPassword(c.password));
-        startSession(res, Number(lastInsertRowid));
+        const created = await store.one(
+            "INSERT INTO players (username, password_hash) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id",
+            [c.username, await hashPassword(c.password)]);
+        if (!created) return res.status(409).json({ error: "This username is taken" });
+        await startSession(res, created.id);
         res.status(201).json({ username: c.username });
     } catch (err) {
         next(err);
@@ -121,38 +92,38 @@ router.post("/login", async (req, res, next) => {
         if (limited(`login:${req.ip}`, 10) || limited(`login-user:${c.username.toLowerCase()}`, 30)) {
             return res.status(429).json({ error: "Too many attempts, try again later" });
         }
-        const player = q.byName.get(c.username);
+        const player = await findPlayer(c.username);
         const ok = await verifyPassword(c.password, player ? player.password_hash : await DUMMY_HASH);
         if (!player || !ok) return res.status(401).json({ error: "Invalid username or password" });
-        startSession(res, player.id);
+        await startSession(res, player.id);
         res.json({ username: player.username });
     } catch (err) {
         next(err);
     }
 });
 
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
     const token = readCookie(req, COOKIE_NAME);
-    if (token) q.sessionDelete.run(sha256(token));
+    if (token) await store.query("DELETE FROM player_sessions WHERE token_hash = $1", [sha256(token)]);
     res.clearCookie(COOKIE_NAME, cookieOptions());
     res.json({ ok: true });
 });
 
-router.get("/me", (req, res) => {
-    const player = currentPlayer(req);
+router.get("/me", async (req, res) => {
+    const player = await currentPlayer(req);
     if (!player) return res.status(401).json({ error: "Not logged in" });
     res.json({ username: player.username });
 });
 
-router.get("/profile", (req, res) => {
-    const player = currentPlayer(req);
+router.get("/profile", async (req, res) => {
+    const player = await currentPlayer(req);
     if (!player) return res.status(401).json({ error: "Not logged in" });
-    const row = q.profileGet.get(player.id);
+    const row = await store.one("SELECT data, updated_at FROM player_profiles WHERE player_id = $1", [player.id]);
     res.json({ profile: row ? JSON.parse(row.data) : {}, updatedAt: row ? row.updated_at : null });
 });
 
-router.put("/profile", (req, res) => {
-    const player = currentPlayer(req);
+router.put("/profile", async (req, res) => {
+    const player = await currentPlayer(req);
     if (!player) return res.status(401).json({ error: "Not logged in" });
     const profile = req.body && req.body.profile;
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
@@ -160,7 +131,10 @@ router.put("/profile", (req, res) => {
     }
     const data = JSON.stringify(profile);
     if (Buffer.byteLength(data) > MAX_PROFILE_BYTES) return res.status(413).json({ error: "Profile too large" });
-    q.profileSet.run(player.id, data);
+    await store.query(`
+        INSERT INTO player_profiles (player_id, data) VALUES ($1, $2)
+        ON CONFLICT (player_id) DO UPDATE SET data = excluded.data, updated_at = ${store.NOW}
+    `, [player.id, data]);
     res.json({ ok: true });
 });
 

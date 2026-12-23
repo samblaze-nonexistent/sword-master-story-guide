@@ -1,9 +1,9 @@
 // Image uploads (admin only) and image library listing.
 //
-// Uploaded files are stored in data/uploads/<folder>/ (next to the
-// database, so they persist across code deployments) and served at
-// /uploads/<folder>/<file>. Item data stores the relative path
-// "uploads/<folder>/<file>", which works like the existing "images/…" paths.
+// Uploaded files go to a public Supabase Storage bucket (to data/uploads
+// on your computer when Supabase is not configured). Item data stores the
+// relative path "uploads/<folder>/<file>"; /uploads/... redirects to the
+// bucket, so these paths keep working like the "images/..." ones.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -12,6 +12,14 @@ const express = require("express");
 const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, "..", "data", "uploads");
 const PUBLIC_IMAGES_DIR = path.join(__dirname, "..", "public", "images");
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY || "";
+const BUCKET = process.env.SUPABASE_BUCKET || "uploads";
+const REMOTE = Boolean(SUPABASE_URL && SUPABASE_KEY);
+if (!REMOTE && process.env.NODE_ENV === "production") {
+    throw new Error("SUPABASE_URL and SUPABASE_SECRET_KEY are required in production.");
+}
 
 const FOLDERS = ["heroes", "weapons", "armors", "packs", "misc"];
 
@@ -49,6 +57,55 @@ function listImages(dir, base) {
     });
 }
 
+// ---------- Storage ----------
+
+function storage(route, { body, type = "application/json" } = {}) {
+    return fetch(`${SUPABASE_URL}/storage/v1/${route}`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": type },
+        body
+    });
+}
+
+async function ensureBucket() {
+    if (!REMOTE) return;
+    const response = await storage("bucket", { body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true }) });
+    if (response.ok) return;
+    const text = await response.text();
+    if (!/already exists|Duplicate/i.test(text)) throw new Error(`Storage setup failed: ${text}`);
+}
+
+async function saveImage(folder, fileName, buffer, type) {
+    if (!REMOTE) {
+        const targetDir = path.join(UPLOADS_DIR, folder);
+        fs.mkdirSync(targetDir, { recursive: true });
+        fs.writeFileSync(path.join(targetDir, fileName), buffer, { flag: "wx" });
+        return;
+    }
+    const response = await storage(`object/${BUCKET}/${folder}/${fileName}`, {
+        body: buffer,
+        type: `image/${type === "jpg" ? "jpeg" : type}`
+    });
+    if (!response.ok) throw new Error(`Upload to storage failed: ${await response.text()}`);
+}
+
+async function listUploads() {
+    if (!REMOTE) return listImages(UPLOADS_DIR, UPLOADS_DIR);
+    const found = [];
+    for (const folder of FOLDERS) {
+        for (let offset = 0; ; offset += 1000) {
+            const response = await storage(`object/list/${BUCKET}`, {
+                body: JSON.stringify({ prefix: folder, limit: 1000, offset })
+            });
+            if (!response.ok) throw new Error(`Listing storage failed: ${await response.text()}`);
+            const files = await response.json();
+            found.push(...files.filter(f => IMAGE_EXTENSIONS.test(f.name)).map(f => `${folder}/${f.name}`));
+            if (files.length < 1000) break;
+        }
+    }
+    return found;
+}
+
 // ---------- Admin routes (mounted under /api/admin, after requireAdmin) ----------
 
 const router = express.Router();
@@ -56,7 +113,7 @@ const router = express.Router();
 router.post(
     "/uploads",
     express.raw({ type: () => true, limit: MAX_SIZE }),
-    (req, res) => {
+    async (req, res) => {
         const folder = String(req.query.folder || "misc");
         if (!FOLDERS.includes(folder)) {
             return res.status(400).json({ error: `Folder must be one of: ${FOLDERS.join(", ")}` });
@@ -75,9 +132,7 @@ router.post(
         const original = path.parse(String(req.query.name || "image")).name;
         const fileName = `${slugify(original) || "image"}-${crypto.randomBytes(4).toString("hex")}.${type}`;
 
-        const targetDir = path.join(UPLOADS_DIR, folder);
-        fs.mkdirSync(targetDir, { recursive: true });
-        fs.writeFileSync(path.join(targetDir, fileName), req.body, { flag: "wx" });
+        await saveImage(folder, fileName, req.body, type);
 
         const relativePath = `uploads/${folder}/${fileName}`;
         res.status(201).json({ path: relativePath, size: req.body.length, type });
@@ -85,9 +140,9 @@ router.post(
 );
 
 // Every image available: the site's original images and the uploads.
-router.get("/images", (req, res) => {
+router.get("/images", async (req, res) => {
     const siteImages = listImages(PUBLIC_IMAGES_DIR, PUBLIC_IMAGES_DIR).map(p => `images/${p}`);
-    const uploaded = listImages(UPLOADS_DIR, UPLOADS_DIR).map(p => `uploads/${p}`);
+    const uploaded = (await listUploads()).map(p => `uploads/${p}`);
     res.json({ uploads: uploaded.sort(), images: siteImages.sort() });
 });
 
@@ -101,10 +156,17 @@ router.use("/uploads", (err, req, res, next) => {
 
 // ---------- Public static serving of uploaded files ----------
 
-const serveUploads = express.static(UPLOADS_DIR, {
+const localFiles = express.static(UPLOADS_DIR, {
     immutable: true,
     maxAge: "365d", // file names are unique, they never change
     index: false
 });
 
-module.exports = { router, serveUploads, UPLOADS_DIR, MAX_SIZE, FOLDERS };
+function serveUploads(req, res, next) {
+    if (!REMOTE) return localFiles(req, res, next);
+    const match = /^\/([a-z]+)\/([a-z0-9-]+\.(?:png|jpg|gif|webp))$/.exec(req.path);
+    if (!match || !FOLDERS.includes(match[1])) return next();
+    res.redirect(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${match[1]}/${match[2]}`);
+}
+
+module.exports = { router, serveUploads, ensureBucket, UPLOADS_DIR, MAX_SIZE, FOLDERS };

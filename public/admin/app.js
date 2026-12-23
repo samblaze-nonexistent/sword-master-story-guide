@@ -199,7 +199,10 @@ async function renderEditor(name, id, copyFromId) {
         source = structuredClone(schema.defaults || {});
     }
 
+    // The hero form picks its recommended gear from the Equipments list.
+    const equipment = name === "heroes" ? await api("/weapons") : [];
     const ctx = {
+        equipment,
         settings: state.settings,
         uploadFolder: schema.uploadFolder || "misc",
         suggestions: key => uniqueSorted(items.map(item => getPath(item, key)))

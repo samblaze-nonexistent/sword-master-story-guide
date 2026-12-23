@@ -600,71 +600,46 @@ ${
 
 
     // ================= EQUIPMENT =================
+    // Picked in the admin panel: hero.recommended = { weapon: id, helmet: id, ... }
 
     document.getElementById("equipment-btn").onclick =
         function () {
 
             setActive(this);
 
-            let html = `
+            const picks = hero.recommended || {};
+            const escape = text => String(text || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
+            const section = (title, slots) => {
+                const cards = slots
+                    .map(slot => weapons.find(item => item.id === picks[slot]))
+                    .filter(Boolean)
+                    .map(item => `
+                        <div class="equip-item">
+                            <img src="${escape(item.image)}" alt="${escape(item.name)}">
+                            <span>${escape(item.name)}</span>
+                        </div>`)
+                    .join("");
+
+                return cards
+                    ? `<h3>${title}</h3><div class="equipment-list">${cards}</div>`
+                    : "";
+            };
+
+            const html =
+                section("Weapon", ["weapon"]) +
+                section("Armor", ["helmet", "armor", "ring", "boots", "gloves"]);
+
+            content.innerHTML = `
                 <h2>Recommended Equipment</h2>
-
-                <div class="equipment-list">
-
+                ${html || "<p>Equipment recommendations coming soon!</p>"}
             `;
 
-
-            if (
-                hero.equipment &&
-                hero.equipment.length > 0
-            ) {
-
-                hero.equipment.forEach(item => {
-
-                    html += `
-
-                        <div class="equip-item">
-
-                            <img
-                                src="${item.image}"
-                                alt="${item.name}"
-                            >
-
-                            <span>
-                                ${item.name}
-                            </span>
-
-                        </div>
-
-                    `;
-
-                });
-
-            } else {
-
-                html += `
-
-                    <p>
-
-                        Equipment recommendations
-                        coming soon!
-
-                    </p>
-
-                `;
-
+            /* COLOR ELEMENT WORDS */
+            if (typeof window.colorElements === "function") {
+                window.colorElements(content);
             }
-
-
-          html += `</div>`;
-
-content.innerHTML = html;
-
-/* COLOR ELEMENT WORDS */
-if (typeof window.colorElements === "function") {
-    window.colorElements(content);
-}
 
         };
 

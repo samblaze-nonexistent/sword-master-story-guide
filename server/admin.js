@@ -19,9 +19,9 @@ function slugify(text) {
 
 // Heroes use numeric ids (hero.html?id=…, team builder); other
 // collections use readable string ids.
-function generateId(collection, item) {
+async function generateId(collection, item) {
     if (collection === "heroes") {
-        const ids = store.listItems("heroes").map(h => Number(h.id)).filter(Number.isFinite);
+        const ids = (await store.listItems("heroes")).map(h => Number(h.id)).filter(Number.isFinite);
         return ids.length ? Math.max(...ids) + 1 : 1;
     }
     if (collection === "coupons" && item.code) return String(item.code);
@@ -40,11 +40,11 @@ function requireJson(req, res, next) {
 
 // ---------- Settings ----------
 
-router.put("/settings/:key", requireJson, (req, res) => {
-    if (store.getSetting(req.params.key) === null) {
+router.put("/settings/:key", requireJson, async (req, res) => {
+    if ((await store.getSetting(req.params.key)) === null) {
         return res.status(404).json({ error: "Unknown setting" });
     }
-    store.setSetting(req.params.key, req.body);
+    await store.setSetting(req.params.key, req.body);
     res.json(req.body);
 });
 
@@ -58,41 +58,41 @@ router.param("collection", (req, res, next, collection) => {
 });
 
 // Create
-router.post("/:collection", requireJson, (req, res) => {
+router.post("/:collection", requireJson, async (req, res) => {
     const { collection } = req.params;
     const item = { ...req.body };
 
-    if (item.id === undefined || item.id === "") item.id = generateId(collection, item);
+    if (item.id === undefined || item.id === "") item.id = await generateId(collection, item);
     if (item.id === "") return res.status(400).json({ error: "Cannot generate an id: provide a name" });
     if (collection === "heroes") item.id = Number(item.id);
     if (collection === "heroes" && !Number.isInteger(item.id)) {
         return res.status(400).json({ error: "Hero id must be an integer" });
     }
-    if (store.getItemPosition(collection, item.id) !== null) {
+    if ((await store.getItemPosition(collection, item.id)) !== null) {
         return res.status(409).json({ error: `An item with id "${item.id}" already exists` });
     }
 
-    store.upsertItem(collection, item, store.nextPosition(collection));
+    await store.upsertItem(collection, item, await store.nextPosition(collection));
     res.status(201).json(item);
 });
 
 // Replace (keeps the item's position in the list)
-router.put("/:collection/:id", requireJson, (req, res) => {
+router.put("/:collection/:id", requireJson, async (req, res) => {
     const { collection, id } = req.params;
-    const position = store.getItemPosition(collection, id);
+    const position = await store.getItemPosition(collection, id);
     if (position === null) return res.status(404).json({ error: "Not found" });
 
-    const existing = store.getItem(collection, id);
+    const existing = await store.getItem(collection, id);
     // The id is the URL one (keeps its original type, e.g. numeric for heroes).
     const item = { ...req.body, id: existing.id };
-    store.upsertItem(collection, item, position);
+    await store.upsertItem(collection, item, position);
     res.json(item);
 });
 
 // Delete
-router.delete("/:collection/:id", (req, res) => {
+router.delete("/:collection/:id", async (req, res) => {
     const { collection, id } = req.params;
-    if (!store.deleteItem(collection, id)) return res.status(404).json({ error: "Not found" });
+    if (!await store.deleteItem(collection, id)) return res.status(404).json({ error: "Not found" });
     res.status(204).end();
 });
 

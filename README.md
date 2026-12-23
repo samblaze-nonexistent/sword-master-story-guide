@@ -6,7 +6,7 @@ Le back et le front tournent dans **un seul serveur Node.js** (Express) : le ser
 
 ## Prérequis
 
-- **Node.js 22.13 ou plus récent** (la base de données utilise le module intégré `node:sqlite`, il n'y a rien d'autre à installer)
+- **Node.js 22** et une base **Postgres** (`DATABASE_URL`, par exemple Supabase)
 - npm
 
 Pour vérifier la version : `node -v`
@@ -65,31 +65,28 @@ Le mot de passe (10 caractères minimum) est demandé dans le terminal. Pour l'a
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `PORT` | `3000` | Port du serveur |
-| `DB_PATH` | `data/lunaarchive.db` | Chemin de la base SQLite |
+| `DATABASE_URL` | — | Base Postgres (obligatoire) |
 | `UPLOADS_DIR` | `data/uploads` | Dossier des images envoyées depuis l'admin |
 | `NODE_ENV` | — | Mettre `production` en hébergement (cookies de session sécurisés) |
 | `TRUST_PROXY` | — | Mettre `1` derrière un reverse proxy (IP réelle pour la limite de tentatives de connexion) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | — | Si les deux sont définies, crée ce compte admin au démarrage s'il n'existe pas encore (un compte existant n'est jamais modifié) |
 
-## Déploiement sur Railway
+## Déploiement sur Render + Supabase
 
-1. Sur [railway.com](https://railway.com) : **New Project → Deploy from GitHub repo** → choisir le dépôt. Railway détecte Node.js et lance `npm start` (voir `railway.json`).
-2. Dans le service : **clic droit → Attach Volume**, point de montage **`/data`**. C'est indispensable : sans volume, la base et les images uploadées sont effacées à chaque déploiement.
-3. Onglet **Variables** :
+1. Supabase : créer un projet, puis **Connect > Session pooler** pour copier l'URL de la base (pas la connexion directe, qui exige IPv6).
+2. Render : **New > Web Service**, choisir le dépôt. Build : `npm install`. Start : `npm start`. Instance : Free.
+3. Variables d'environnement :
 
    | Variable | Valeur |
    | --- | --- |
+   | `DATABASE_URL` | URL Session pooler avec le mot de passe de la base |
+   | `SUPABASE_URL` | URL du projet (`https://xxxx.supabase.co`) |
+   | `SUPABASE_SECRET_KEY` | clé secrète (ne jamais la publier) |
    | `NODE_ENV` | `production` |
    | `TRUST_PROXY` | `1` |
-   | `DB_PATH` | `/data/lunaarchive.db` |
-   | `UPLOADS_DIR` | `/data/uploads` |
-   | `ADMIN_USERNAME` | ton nom d'admin |
-   | `ADMIN_PASSWORD` | un mot de passe solide (10 caractères min.) |
+   | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | premier compte admin (10 caractères min.) |
 
-4. Onglet **Settings → Networking → Generate Domain** pour obtenir l'adresse publique (ou ajouter son propre nom de domaine).
-5. Après le premier démarrage (log `Admin "…" created`), on peut supprimer `ADMIN_PASSWORD` des variables : le compte reste dans la base.
-
-Ensuite, chaque `git push` sur `main` redéploie automatiquement le site. Les contenus modifiés depuis l'admin en ligne restent dans le volume : ils ne sont **pas** écrasés par `initial-data.json`, qui ne sert qu'à remplir une base vide.
+Les tables et le dossier d'images (bucket `uploads`) sont créés au premier démarrage.
 
 Exemple pour changer le port :
 
@@ -110,7 +107,7 @@ public/          Front-end (pages HTML, CSS, JS, images)
   admin/         Panneau d'administration
 server/          Back-end
   index.js       Point d'entrée (API + service du front)
-  db.js          Base de données SQLite
+  db.js          Base de données Postgres
   auth.js        Connexion et sessions admin
   admin.js       API d'administration
   uploads.js     Envoi et service des images

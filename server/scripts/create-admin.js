@@ -3,6 +3,7 @@
 // The password is asked interactively (hidden). For automation, it can be
 // passed with the ADMIN_PASSWORD environment variable instead.
 const readline = require("node:readline");
+const store = require("../db");
 const { createOrUpdateUser } = require("../auth");
 
 const MIN_LENGTH = 10;
@@ -43,7 +44,9 @@ function askHidden(question) {
         process.exit(1);
     }
 
+    await store.init();
     const result = await createOrUpdateUser(username, password);
+    await store.close();
     console.log(result === "created"
         ? `Admin "${username}" created.`
         : `Password of "${username}" updated (existing sessions were logged out).`);
