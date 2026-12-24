@@ -541,7 +541,7 @@ ${
                 return `<div class="team-grid">${[
                     card(heroes.find(h => h.name === "Cain"), team.cain?.element),
                     ...allies.map(a => card(heroes.find(h => h.id === a.hero), a.element))
-                ].join("")}</div>`;
+                ].reverse().join("")}</div>`;
             };
 
             const escape = text => String(text || "")
