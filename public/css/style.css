@@ -2954,3 +2954,11 @@ font-size:18px;
 }
 
 }
+
+/* Hero page: recommended team (5 slots) */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;}
+.team-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:8px;border:1px solid rgba(139,92,246,.3);border-radius:6px;background:#1b1b2e;color:#c9c9e0;font-size:13px;font-weight:600;text-align:center;text-decoration:none;}
+a.team-card:hover{border-color:#8B5CF6;}
+.team-card.empty{border-style:dashed;opacity:.6;}
+#tab-content .team-card .team-portrait{width:80px;height:80px;margin:0;object-fit:contain;}
+#tab-content .team-card .team-element{position:absolute;top:4px;left:4px;width:22px;height:22px;margin:0;}

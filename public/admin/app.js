@@ -203,6 +203,7 @@ async function renderEditor(name, id, copyFromId) {
     const equipment = name === "heroes" ? await api("/weapons") : [];
     const ctx = {
         equipment,
+        heroes: name === "heroes" ? items : [],
         settings: state.settings,
         uploadFolder: schema.uploadFolder || "misc",
         suggestions: key => uniqueSorted(items.map(item => getPath(item, key)))

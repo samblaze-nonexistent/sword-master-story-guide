@@ -17,6 +17,25 @@ const EQUIPMENT_SLOTS = [
     ["boots", "Boots"],
     ["gloves", "Gloves"]
 ];
+const ELEMENT_OPTIONS = [
+    ["", "— Not set"],
+    ["water", "Water"],
+    ["fire", "Fire"],
+    ["leaf", "Leaf"],
+    ["light", "Light"],
+    ["dark", "Dark"]
+];
+// Slot 1 is always Cain: only his element is picked.
+// Slots 2-5: ally1 = { hero: id, element: "water" }, etc.
+function teamFields(prefix = "") {
+    return [
+        { key: `${prefix}cain.element`, label: "Slot 1: Cain (fixed) element", type: "select", options: ELEMENT_OPTIONS, wide: true },
+        ...[1, 2, 3, 4].flatMap(n => [
+            { key: `${prefix}ally${n}.hero`, label: `Slot ${n + 1}: character`, type: "hero" },
+            { key: `${prefix}ally${n}.element`, label: `Slot ${n + 1}: element`, type: "select", options: ELEMENT_OPTIONS }
+        ])
+    ];
+}
 const PACK_CONTENT_CATEGORIES = [
     ["character", "Character"],
     ["stones", "Stones"],
@@ -185,6 +204,16 @@ const SCHEMAS = {
             { key: "rating", label: "Rating text", placeholder: "SS tier", help: "Shown on the hero card." },
             { key: "best", label: "Best for", placeholder: "Story, Light Bosses" },
             { key: "tip", label: "Tip / guide", type: "textarea", rows: 6 },
+            { type: "section", label: "Recommended team" },
+            ...teamFields("team."),
+            {
+                key: "teamAlternatives", label: "Alternative teams", type: "objectList", addLabel: "Add alternative team",
+                itemLabel: team => team.name || "Alternative team",
+                fields: [
+                    { key: "name", label: "Team name (e.g. Boss, PvP, Budget)" },
+                    ...teamFields()
+                ]
+            },
             { type: "section", label: "Recommended equipment" },
             // One picker per slot: recommended.weapon, recommended.helmet, etc.
             ...EQUIPMENT_SLOTS.map(([slot, label]) => ({ key: `recommended.${slot}`, label, type: "equipment", slot })),

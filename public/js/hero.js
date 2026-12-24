@@ -509,92 +509,58 @@ ${
 
 
     // ================= TEAMS =================
+    // Picked in the admin panel: hero.team = { cain: { element },
+    // ally1: { hero: id, element }, ... ally4 } and
+    // hero.teamAlternatives = [{ name, cain, ally1, ... }]. Cain is always slot 1.
 
     document.getElementById("teams-btn").onclick =
         function () {
 
             setActive(this);
 
-            let html = `
+            const card = (member, element) => {
+                if (!member) {
+                    return `<div class="team-card empty"><span>Open slot</span></div>`;
+                }
+                const icon = ELEMENT_ICONS[element]
+                    ? `<img class="team-element" src="${ELEMENT_ICONS[element]}" alt="${element}" title="${element}">`
+                    : "";
+                return `
+                    <a class="team-card" href="hero.html?id=${member.id}">
+                        <img class="team-portrait" src="${member.image}" alt="">
+                        ${icon}
+                        <span class="hero-card-name">${member.name}</span>
+                    </a>`;
+            };
 
+            // Returns "" for a team with nothing picked.
+            const grid = team => {
+                const allies = [1, 2, 3, 4].map(n => team[`ally${n}`] || {});
+                if (!team.cain?.element && !allies.some(a => a.hero)) return "";
+
+                return `<div class="team-grid">${[
+                    card(heroes.find(h => h.name === "Cain"), team.cain?.element),
+                    ...allies.map(a => card(heroes.find(h => h.id === a.hero), a.element))
+                ].join("")}</div>`;
+            };
+
+            const escape = text => String(text || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+            const alternatives = (hero.teamAlternatives || [])
+                .map((team, index) => {
+                    const cards = grid(team);
+                    const name = escape(team.name || `Alternative ${index + 1}`);
+                    return cards ? `<h2>${name}</h2>${cards}` : "";
+                })
+                .join("");
+
+            const html = grid(hero.team || {}) + alternatives;
+
+            content.innerHTML = `
                 <h2>Recommended Team</h2>
-
-                <div class="team-list">
-
+                ${html || "<p>Team recommendation coming soon!</p>"}
             `;
-
-
-            if (
-                hero.teams &&
-                hero.teams.length > 0
-            ) {
-
-                hero.teams.forEach(member => {
-
-
-                    // Character object
-
-                    if (
-                        typeof member === "object"
-                    ) {
-
-                        html += `
-
-                            <button
-
-                                class="team-btn"
-
-                                onclick="
-                                location.href=
-                                'hero.html?id=${member.id}'
-                                ">
-
-                                ${member.name}
-
-                            </button>
-
-                        `;
-
-                    }
-
-
-                    // Old string format
-
-                    else {
-
-                        html += `
-
-                            <div class="team-member">
-
-                                ${member}
-
-                            </div>
-
-                        `;
-
-                    }
-
-                });
-
-            } else {
-
-                html += `
-
-                    <p>
-
-                        Team recommendation
-                        coming soon!
-
-                    </p>
-
-                `;
-
-            }
-
-
-            html += `</div>`;
-
-            content.innerHTML = html;
 
         };
 

@@ -175,6 +175,18 @@ const FIELD_TYPES = {
         return { el: select.el, getValue: () => select.getValue() || undefined };
     },
 
+    // A team member other than Cain (who has a fixed slot). Stores the hero id.
+    hero(field, value, ctx) {
+        const items = (ctx.heroes || [])
+            .filter(item => item.name !== "Cain")
+            .sort((a, b) => a.name.localeCompare(b.name));
+        const select = FIELD_TYPES.select(
+            { ...field, options: [["", "— None"], ...items.map(item => [item.id, item.name])] },
+            value, ctx
+        );
+        return { el: select.el, getValue: () => (select.getValue() ? Number(select.getValue()) : undefined) };
+    },
+
     image(field, value, ctx) {
         const id = nextFieldId();
         const folder = field.folder || ctx.uploadFolder || "misc";
