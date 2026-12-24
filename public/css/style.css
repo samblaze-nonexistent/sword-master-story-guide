@@ -2962,3 +2962,6 @@ a.team-card:hover{border-color:#8B5CF6;}
 .team-card.empty{border-style:dashed;opacity:.6;}
 #tab-content .team-card .team-portrait{width:80px;height:80px;margin:0;object-fit:contain;}
 #tab-content .team-card .team-element{position:absolute;top:4px;left:4px;width:22px;height:22px;margin:0;}
+
+/* Hero page: space above each alternative team / equipment setup */
+#tab-content h2 ~ h2{margin-top:28px;}
