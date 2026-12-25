@@ -23,8 +23,11 @@ function createForm(fields, source, ctx) {
         widget: createField(field, field.key ? getPath(source, field.key) : undefined, ctx)
     }));
 
+    const el = h("div", { class: "form-grid" }, widgets.map(w => w.widget.el));
+    addSetAutoFill(el, widgets, ctx);
+
     return {
-        el: h("div", { class: "form-grid" }, widgets.map(w => w.widget.el)),
+        el,
 
         getValue() {
             const result = structuredClone(source);
@@ -52,6 +55,33 @@ function createForm(fields, source, ctx) {
             return errors;
         }
     };
+}
+
+// Picking one armor piece also selects the rest of its set (never the weapon).
+// Each setup has its own checkbox, to turn it off when mixing sets.
+function addSetAutoFill(el, widgets, ctx) {
+    const gear = widgets.filter(w => w.field.type === "equipment" && w.field.slot !== "weapon");
+    if (!gear.length) return;
+
+    const toggle = h("input", { type: "checkbox" });
+    toggle.checked = true;
+    const label = h("label", { style: "grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; cursor: pointer" },
+        toggle, "Auto-fill the whole set when I pick one piece");
+    label.addEventListener("input", event => event.stopPropagation());
+    el.insertBefore(label, widgets.find(w => w.field.type === "equipment").widget.el);
+
+    for (const { field, widget } of gear) {
+        widget.el.addEventListener("change", () => {
+            if (!toggle.checked) return;
+            const pieces = findSetPieces(widget.getValue(), ctx.equipment || []);
+            for (const other of gear) {
+                const id = pieces[other.field.slot];
+                if (other.field.slot === field.slot || !id) continue;
+                other.widget.el.querySelector("select").value = id;
+            }
+            notifyChange(el);
+        });
+    }
 }
 
 function createField(field, value, ctx) {
