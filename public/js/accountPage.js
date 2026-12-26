@@ -114,6 +114,7 @@
                 <span>${owned.size}/${allHeroes.length} heroes owned. Empty level / transcendence = max.</span>
                 <button type="button" class="filter-btn" data-all="1">All</button>
                 <button type="button" class="filter-btn" data-all="0">None</button>
+                <button type="button" class="filter-btn" data-t10>All T10</button>
             </div>
             <datalist id="acc-weapons">${weaponList.map(w => `<option value="${esc(w.name)}">`).join("")}</datalist>
             <div class="acc-table-wrap"><table class="acc-table">
@@ -189,6 +190,12 @@
 
     ["account-growth", "account-destiny", "account-weapons", "account-cain", "account-heroes"].forEach(id => $(id).addEventListener("input", save));
     $("account-heroes").addEventListener("change", e => { if (e.target.classList.contains("acc-weapon")) save(); });
+    // "All T10": Cain and every hero to max transcendence (hero, not weapon).
+    $("account-heroes").addEventListener("click", e => {
+        if (!e.target.closest("[data-t10]")) return;
+        $("account-heroes").querySelectorAll('[data-key="cho"]').forEach(i => { i.value = i.max; });
+        save();
+    });
     $("account-heroes").addEventListener("click", e => {
         const b = e.target.closest("[data-all]");
         if (!b) return;
