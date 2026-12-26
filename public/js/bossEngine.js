@@ -220,8 +220,10 @@ const BOSS_ENGINE = (() => {
             const ALLIES = /(all allies|all party members|all ally|allies'|party members|the party|all characters|assigned to the party|of allies)/;
             // "Reduces all allies' damage taken by 5% and increases the active
             // skill damage by 10%": the whole sentence is about all allies.
-            const team = stats.includes("taken") || ALLIES.test(low + " " + rest) ||
-                (ALLIES.test(s) && !/this character|\bher\b|\bhis\b|'s (attack|crit|final)/.test(low));
+            const own = t => t.replace(/(if|when) (this character is )?(assigned to|in) the party,?/g, "");
+            const selfOnly = /this character/.test(s) && !ALLIES.test(own(s));
+            const team = !selfOnly && (stats.includes("taken") || ALLIES.test(own(low + " " + rest)) ||
+                (ALLIES.test(own(s)) && !/this character|\bher\b|\bhis\b|'s (attack|crit|final)/.test(low)));
             let value = ratio({ fmt: "%" }, valueAt(v, state));
             if (!value || value > 10) return; // over +1000%: not a plain buff
             // "permanently increase by 3% ... stacks up to 5 times": full stacks.
@@ -259,6 +261,18 @@ const BOSS_ENGINE = (() => {
             if (cond.cainSkill) uptime *= 0.5; // effects added to Cain's skills: about half the fight
             // "If the target is an Olympus hero or an Archer, the effect increases by {n}x".
             const boost = targetBoost(skill, state);
+            const each = sentenceAt(desc, index).match(/\* number of (warrior|archer|mage|healer)s?/i);
+            if (each) {
+                const job = each[1].toLowerCase();
+                const shared = desc.match(/there are \{(\d+)\} or more[^]*applied to all/i);
+                const need = shared && skill.values.find(x => x.pos === Number(shared[1]));
+                stats.forEach(stat => {
+                    const buff = { stat, value, uptime, skill: skill.name, fromActive: false };
+                    found.push({ ...buff, scope: "self", only: {}, cond: { perJob: job } });
+                    if (need) found.push({ ...buff, scope: "team", others: true, only: { job }, cond: { job, count: valueAt(need, state), perJob: job } });
+                });
+                return;
+            }
             stats.forEach(stat => found.push({ scope: team ? "team" : "self", cain, stat, value, uptime, only, cond, skill: skill.name, fromActive: skill.type === "active", boost }));
         });
         // "For each ally of the following class ... / Mage: +31% attack-type
@@ -629,7 +643,20 @@ const BOSS_ENGINE = (() => {
         const pm = passiveMultiplier(hero, boss);
         if (boss.passives.some(p => /GHOST$/.test(p)) && !act.guaranteedHit) pm.active = 0;
         const desc = activeSkill ? activeSkill.desc || "" : "";
+        const allText = hero.skills.map(k => k.desc || "").join("\n");
+        const per = allText.match(/for every (warrior|archer|mage|healer) assigned to the party, [^.]*attack increases by (\d+)%/i);
+        const by = desc.match(/× number of (warrior|archer|mage|healer)s? or (fire|water|leaf|light|dark)-type/i);
+        const at = desc.match(/there are (\d) (warrior|archer|mage|healer)s? in the party, [^.]*guaranteed to deal crit/i);
+        const partyScale = {
+            atkPer: per && { job: per[1].toLowerCase(), value: Number(per[2]) / 100 },
+            activeBy: by && { job: by[1].toLowerCase(), element: by[2].toLowerCase() },
+            critAt: at && { job: at[2].toLowerCase(), count: Number(at[1]) }
+        };
+        // "... + (200 times the crit damage) of attack" (Artemis' Ice Arrow).
+        const fromCrd = desc.match(/\(([\d.]+) times the crit damage\)/i);
         return {
+            critCast: fromCrd ? Number(fromCrd[1]) * pm.all * pm.active : 0,
+            partyScale,
             hero,
             seconds: options.seconds,
             baseCdr: options.cdr,
@@ -694,6 +721,10 @@ const BOSS_ENGINE = (() => {
         // "for every Water-type character..." lines are left out (small,
         // conditional), and "less damage from Fire-type enemies" only counts
         // against a boss of that element.
+        // Archer protection (Nike, Eros): team heals and damage reduction that
+        // depend on Archers, confirmed by a real all-Archer team without healer.
+        const all = hero.skills.map(k => k.desc || "").join("\n").toLowerCase();
+        if (hero.job === "archer" && /restores the health of all allies|reduces the final damage taken by archers|for every [^.]*archer[^.]*, all allies take/.test(all)) return true;
         const text = hero.skills.map(s => s.desc || "").join("\n").toLowerCase()
             .split(/[.\n]/).filter(line => !/for every/.test(line))
             .filter(line => !/-type enem/.test(line) || line.includes(boss.element)).join(".");
@@ -745,6 +776,7 @@ const BOSS_ENGINE = (() => {
                     return;
                 }
                 if (b.scope === "self" && src !== p) return;
+                if (b.others && src === p) return;
                 if (b.stat === "atk" && src === p && !b.fromActive && p.atkHasOwnPassives) return;
                 if (b.only.element && b.only.element !== p.hero.element) return;
                 if (b.only.job && b.only.job !== p.hero.job) return;
@@ -758,6 +790,11 @@ const BOSS_ENGINE = (() => {
             // skill DMG) × (min(amplification, 100%) − target's reduction).
             const cdr = Math.min(isCain ? MAX_CDR_CAIN : MAX_CDR, p.baseCdr + B.cdr);
             const casts = Math.floor(p.seconds / Math.max(1, p.cooldown * (1 - cdr)));
+            const count = test => profiles.filter(x => test(x.hero)).length;
+            const scale = p.partyScale;
+            if (scale.atkPer) B.atk += scale.atkPer.value * count(h => h.job === scale.atkPer.job);
+            const sureCrit = p.guaranteedCrit || !!(scale.critAt && count(h => h.job === scale.critAt.job) >= scale.critAt.count);
+            const activeCount = scale.activeBy ? count(h => h.job === scale.activeBy.job || h.element === scale.activeBy.element) : 1;
             const cri = p.vitalGuard ? 0 : Math.max(0, Math.min(1, p.cri + B.cri - p.critResist));
             const crd = p.crd + B.crd;
             // Account stats add up inside their group; battle buffs from the team
@@ -776,7 +813,7 @@ const BOSS_ENGINE = (() => {
             activeBySource.forEach(x => { const f = 1 + 1.41 * (1 - Math.exp(-x / 2.6)); partyActive *= f; partySum += f - 1; });
             partyActive = Math.sqrt(partyActive * partySum);
             const critFactor = (1 + p.base.final + cri * p.crd) * (1 + B.final) * (1 + cri * teamCrd);
-            const critActive = p.guaranteedCrit ? (1 + p.base.final + p.crd) * (1 + B.final) * (1 + teamCrd) : critFactor;
+            const critActive = sureCrit ? (1 + p.base.final + p.crd) * (1 + B.final) * (1 + teamCrd) : critFactor;
             const addNormal = (1 + p.base.boss) * (1 + B.boss);
             const addActive = (1 + p.base.boss + p.base.skill + B.active) * (1 + B.boss) * partyActive;
             // Defense (community formula + 2.0 caps): raid bosses have huge DEF,
@@ -786,7 +823,7 @@ const BOSS_ENGINE = (() => {
             const defFactor = (1 - DEF_CAP * (1 - PEN_IGNORE * pen)) / (1 - DEF_CAP * (1 - PEN_IGNORE));
             const amp = defFactor * Math.max(AMP_FLOOR, Math.min(AMP_CAP, p.base.amp + teamAmp + weaponAmp) - p.reduction) / Math.max(AMP_FLOOR, p.base.amp - p.reduction);
             let normal = p.hits * (1 + B.aspd) * p.perHit * critFactor * addNormal;
-            let active = casts * p.perCast * critActive * addActive;
+            let active = casts * (p.perCast + p.critCast * crd) * activeCount * critActive * addActive;
             if (isCain) {
                 // Cain's own skills (Ultimate Strike, Lightning, Slash...) are not in
                 // the hero tables: part of his damage is counted as skill damage.

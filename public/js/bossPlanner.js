@@ -335,6 +335,40 @@
             }
         }
 
+        // 3) Heroes who only shine next to teammates rank low alone: try the
+        // teams of each class and element, then swap every hero of the whole
+        // roster into the best teams.
+        const ranked = solo.map(x => x.p);
+        const key = four => four.map(p => p.hero.id).sort().join();
+        const tried = new Set(teams.map(t => key(t.perHero.slice(1).map(x => x.profile))));
+        const consider = four => {
+            if (new Set(four.map(p => p.hero.name)).size < four.length || tried.has(key(four))) return false;
+            tried.add(key(four));
+            const last = teams.length >= TEAM_COUNT ? teams[teams.length - 1].total : -1;
+            if (E.teamDamage([cainProfile, ...four], true).total <= last) return false;
+            const result = E.bestFormation(cainProfile, four);
+            if (result.total <= last) return false;
+            teams.push(result);
+            teams.sort((a, b) => b.total - a.total);
+            if (teams.length > TEAM_COUNT) teams.pop();
+            return true;
+        };
+        ["job", "element"].forEach(field => {
+            new Set(ranked.map(p => p.hero[field])).forEach(value => {
+                const group = ranked.filter(p => p.hero[field] === value).slice(0, 14);
+                if (group.length >= 4) combinations(group, 4).forEach(consider);
+            });
+        });
+        for (let pass = 0, improved = true; improved && pass < 3; pass++) {
+            improved = false;
+            teams.slice().forEach(team => {
+                const four = team.perHero.slice(1).map(x => x.profile);
+                four.forEach((_, i) => ranked.forEach(p => {
+                    if (!four.includes(p) && consider(four.map((q, j) => j === i ? p : q))) improved = true;
+                }));
+            });
+        }
+
         renderTeams(teams, options);
         renderHeroes(solo, options);
         renderWeapons(teams[0], engineBoss, options);
